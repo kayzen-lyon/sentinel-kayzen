@@ -19,7 +19,12 @@ function valeur(n: number | null, format?: (n: number) => string): string {
 
 export default function ComparatifOffres() {
   return (
-    <div className="mx-auto mt-14 max-w-4xl overflow-x-auto rounded-2xl border border-border bg-card">
+    <div
+      role="region"
+      aria-label="Comparatif des offres, faire défiler horizontalement si nécessaire"
+      tabIndex={0}
+      className="mx-auto mt-14 max-w-4xl overflow-x-auto rounded-2xl border border-border bg-card"
+    >
       <table className="w-full text-left text-sm">
         <caption className="px-5 pt-5 text-left font-heading text-lg font-semibold text-fg">
           Comparatif des offres de la plateforme

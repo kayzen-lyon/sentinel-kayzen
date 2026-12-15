@@ -31,7 +31,7 @@ export function TrackProgress({ slugs }: { slugs: string[] }) {
   if (!n) return null;
   const pct = Math.round((n / slugs.length) * 100);
   return (
-    <div className="mt-3" aria-label={`Progression : ${n} cours terminés sur ${slugs.length}`}>
+    <div className="mt-3" role="group" aria-label={`Progression : ${n} cours terminés sur ${slugs.length}`}>
       <div className="flex justify-between text-xs text-subtle">
         <span>Votre progression</span>
         <span className="tabular-nums">{n}/{slugs.length}</span>
