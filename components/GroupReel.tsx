@@ -7,7 +7,7 @@
 import { KAYZEN_APPS } from "@/lib/company";
 
 const SHOTS: Record<string, string> = {
-  "Kayzen Web (agence)": "kayzen-web",
+  "KAYZEN (agence)": "kayzen-web",
   Nexus: "nexus",
   Konforme: "konforme",
   Konsent: "konsent",

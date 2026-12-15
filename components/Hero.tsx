@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { Nuee } from "@/components/Nuee";
 import { CONFIANCE, H1_ACCUEIL } from "@/lib/accueil";
+import { COMPANY } from "@/lib/company";
 
 export default function Hero() {
   return (
@@ -32,8 +33,8 @@ export default function Hero() {
                 Scanner mon site gratuitement
                 <IconArrow />
               </Link>
-              <a href="#contact" className="btn btn-ghost btn-lg w-full sm:w-auto">
-                Demander un audit managé
+              <a href={COMPANY.bookingUrl} className="btn btn-ghost btn-lg w-full sm:w-auto">
+                Réserver un échange de 30 min
               </a>
             </div>
 

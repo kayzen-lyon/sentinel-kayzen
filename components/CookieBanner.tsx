@@ -168,6 +168,18 @@ export default function CookieBanner() {
     setShowSettings(true);
   };
 
+  // Le lien « Gérer mes cookies » du pied de page rouvre le panneau des réglages.
+  useEffect(() => {
+    const open = () => {
+      focusOnOpen.current = true;
+      setPrefs(getStoredPrefs() ?? DEFAULT_PREFS);
+      setVisible(true);
+      setShowSettings(true);
+    };
+    window.addEventListener("kayzen:open-cookie-settings", open);
+    return () => window.removeEventListener("kayzen:open-cookie-settings", open);
+  }, []);
+
   if (!visible)
     return ready ? (
       <button

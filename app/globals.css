@@ -1327,3 +1327,9 @@ html[data-espace='dashboard'] p a:not([data-slot='button']):not(.btn) {
 html[data-espace='dashboard'] :is([data-tint="soft"], [data-tint="outline"], [data-tint="fg"])[data-tone="brand"] {
   color: rgb(var(--brand-light));
 }
+
+/* Bandeau haut (même bandeau que kayzen-lyon.com) : 36 px, retiré sous 360 px de large.
+   Seules les pages qui portent le bandeau décalent leur contenu. */
+:root { --topbanner-h: 36px; }
+@media (max-width: 359.98px) { :root { --topbanner-h: 0px; } }
+body:has(.site-topbanner) { padding-top: var(--topbanner-h); }
