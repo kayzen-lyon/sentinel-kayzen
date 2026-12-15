@@ -128,7 +128,7 @@ export default function Header() {
   }, [open]);
 
   const linkCls =
-    "border-b-2 border-transparent py-2 font-heading text-sm font-semibold whitespace-nowrap text-fg transition-colors duration-150 hover:text-brand";
+    "py-2 font-heading text-sm font-semibold whitespace-nowrap text-fg transition-colors duration-150 hover:text-brand";
 
   return (
     <>
@@ -174,7 +174,7 @@ export default function Header() {
                 type="button"
                 aria-expanded={megaOpen}
                 aria-controls="group-mega-menu"
-                onClick={() => setMegaOpen((v) => !v)}
+                onClick={openMega}
                 onKeyDown={(e) => {
                   if (e.key === "ArrowDown") {
                     e.preventDefault();
