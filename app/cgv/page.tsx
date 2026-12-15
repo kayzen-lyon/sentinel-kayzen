@@ -15,13 +15,13 @@ export default function Page() {
         Les présentes conditions générales de vente (ci-après «&nbsp;CGV&nbsp;») régissent
         la vente des prestations et abonnements du service{" "}
         <strong>Sentinel by Kayzen</strong>, édité par{" "}
-        <strong>Tarek BELHADJ (Kayzen Web)</strong>. Toute commande implique l'acceptation sans réserve
+        <strong>Tarek BELHADJ, entrepreneur individuel (KAYZEN)</strong>. Toute commande implique l'acceptation sans réserve
         des présentes CGV, qui prévalent sur tout autre document du client.
       </p>
 
       <h2>1. Identité du prestataire</h2>
       <p>
-        Tarek BELHADJ, entrepreneur individuel exerçant sous le nom commercial Kayzen Web,
+        Tarek BELHADJ, entrepreneur individuel exerçant sous le nom commercial KAYZEN,
         SIRET 493&nbsp;857&nbsp;262&nbsp;00098, immatriculé au Registre National des
         Entreprises, code APE 62.01Z, TVA non applicable (art. L.&nbsp;233-3 du CIBS),
         adresse&nbsp;: 6, rue Pierre Termier, 69009 Lyon. Téléphone&nbsp;:
@@ -31,7 +31,7 @@ export default function Page() {
 
       <h2>2. Définitions</h2>
       <ul>
-        <li><strong>Prestataire</strong>&nbsp;: Tarek BELHADJ (Kayzen Web).</li>
+        <li><strong>Prestataire</strong>&nbsp;: Tarek BELHADJ, sous le nom commercial KAYZEN.</li>
         <li><strong>Client</strong>&nbsp;: toute personne physique ou morale souscrivant une prestation.</li>
         <li><strong>Services</strong>&nbsp;: l'audit de sécurité managé, la plateforme de scan et de pentest en libre-service, et les prestations associées.</li>
         <li><strong>Cible</strong>&nbsp;: le domaine, l'application, l'API ou le dépôt soumis à analyse.</li>
@@ -55,8 +55,8 @@ export default function Page() {
       <h2>4. Prix</h2>
       <p>
         Les prix des abonnements et prestations sont indiqués sur la page Tarifs et/ou
-        dans le devis remis au Client, en euros et hors taxes&nbsp;; la TVA au taux en
-        vigueur s'ajoute. Le Prestataire peut modifier ses prix à tout moment&nbsp;; le
+        dans le devis remis au Client, en euros, nets de TVA (TVA non applicable,
+        art.&nbsp;L.&nbsp;233-3 du CIBS). Le Prestataire peut modifier ses prix à tout moment&nbsp;; le
         prix applicable est celui en vigueur au jour de la commande ou du renouvellement.
       </p>
 
@@ -71,7 +71,7 @@ export default function Page() {
       <h2>6. Modalités de paiement</h2>
       <p>
         Sauf stipulation contraire du devis, les prestations managées sont payables selon
-        l'échéancier convenu et les abonnements par prélèvement récurrent à la période
+        l'échéancier convenu (par défaut, un paiement en trois étapes) et les abonnements par prélèvement récurrent à la période
         souscrite (mensuelle ou annuelle). Tout retard de paiement entraîne, de plein
         droit, des pénalités au taux d'intérêt légal majoré et, pour les professionnels,
         l'indemnité forfaitaire de recouvrement de 40&nbsp;€ (art. L.441-10 du Code de

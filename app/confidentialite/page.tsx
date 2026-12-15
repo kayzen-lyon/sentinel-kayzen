@@ -11,7 +11,7 @@ export default function Page() {
   return (
     <LegalShell title="Politique de confidentialité">
       <p>
-        Cette politique décrit comment <strong>Kayzen Web</strong> collecte et traite
+        Cette politique décrit comment <strong>KAYZEN</strong> collecte et traite
         vos données personnelles dans le cadre du service <strong>Sentinel</strong>,
         conformément au Règlement Général sur la Protection des Données (RGPD) et à la
         loi Informatique et Libertés.
@@ -19,7 +19,7 @@ export default function Page() {
 
       <h2>Responsable du traitement</h2>
       <p>
-        Tarek BELHADJ (Kayzen Web, entrepreneur individuel) — 6, rue Pierre Termier,
+        Tarek BELHADJ (entrepreneur individuel, nom commercial KAYZEN) — 6, rue Pierre Termier,
         69009 Lyon. Contact données
         personnelles : <a href="mailto:contact@kayzen-lyon.fr">contact@kayzen-lyon.fr</a>,
         <a href="tel:+33487776861">+33 (0)4 87 77 68 61</a>.
@@ -142,7 +142,7 @@ export default function Page() {
         les besoins du service :
       </p>
       <ul>
-        <li><strong>Vercel Inc.</strong> — hébergement du site et des fonctions serveur.</li>
+        <li><strong>Cloudflare, Inc.</strong> — hébergement du site et des fonctions serveur.</li>
         <li><strong>Neon / Supabase</strong> — base de données (comptes, historique des scans).</li>
         <li><strong>Resend</strong> — envoi des rapports et e-mails transactionnels.</li>
         <li><strong>GitHub</strong> — exécution des runners d'analyse (GitHub Actions).</li>

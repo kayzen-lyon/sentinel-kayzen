@@ -86,7 +86,7 @@ export async function POST(req: Request) {
       <h2 style="font-size:16px">Contenu de votre déclaration</h2>
       ${content}
       <p>Conservez ce message : il fait foi de la date et de l'heure de votre rétractation.</p>
-      <p style="color:#555;font-size:13px">Sentinel by Kayzen — Kayzen Web, Tarek BELHADJ (EI) — contact@kayzen-lyon.fr</p>
+      <p style="color:#555;font-size:13px">Sentinel by Kayzen — KAYZEN, entreprise individuelle — contact@kayzen-lyon.fr</p>
     </div>`
   );
   if (ackSent)

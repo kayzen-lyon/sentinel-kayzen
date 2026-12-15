@@ -13,7 +13,7 @@ export default function Page() {
       <p>
         Les présentes conditions générales d'utilisation (CGU) encadrent l'accès et
         l'usage du site et du service <strong>Sentinel by Kayzen</strong>, édité par
-        Kayzen Web.
+        Tarek BELHADJ, entrepreneur individuel (KAYZEN).
       </p>
 
       <h2>1. Objet</h2>
@@ -44,7 +44,7 @@ export default function Page() {
       <h2>4. Résultats et responsabilité</h2>
       <p>
         Sentinel fournit ses résultats en l'état. Bien que le service vise l'exhaustivité,
-        aucun audit ne peut garantir l'absence totale de vulnérabilités. Kayzen Web ne
+        aucun audit ne peut garantir l'absence totale de vulnérabilités. KAYZEN ne
         saurait être tenue responsable des dommages résultant d'un usage non conforme ou
         d'une exploitation des résultats hors du cadre convenu.
       </p>
@@ -63,7 +63,7 @@ export default function Page() {
 
       <h2>7. Modification des CGU</h2>
       <p>
-        Kayzen Web se réserve le droit de modifier les présentes CGU à tout moment. La
+        KAYZEN se réserve le droit de modifier les présentes CGU à tout moment. La
         version applicable est celle en vigueur à la date d'utilisation du service.
       </p>
 
