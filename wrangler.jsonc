@@ -1,0 +1,16 @@
+{
+  // Configuration du Worker de sentinel.kayzen-lyon.com, reconstituée le 2026-12-15 à l'identique de la production
+  // (liaisons, date de compatibilité, drapeaux, limite CPU relevés avec `wrangler versions view` et l'API).
+  // Aucune tâche planifiée (« schedules » vide côté Cloudflare) ; le domaine sentinel.kayzen-lyon.com est rattaché
+  // au Worker côté Cloudflare. Les secrets (AUTH_SECRET, CRON_SECRET, DATABASE_URL, DATABASE_URI, POSTGRES_URL,
+  // RESEND_API_KEY, RESEND_FROM) restent en place chez Cloudflare : ils ne sont jamais écrits ici.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sentinel-kayzen",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "sentinel-kayzen" }],
+  "limits": { "cpu_ms": 30000 },
+  "observability": { "enabled": false }
+}

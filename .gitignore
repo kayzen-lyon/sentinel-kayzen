@@ -20,3 +20,8 @@ __pycache__/
 
 # Base PGlite locale (scripts/dev-db.mjs)
 /.pglite/
+
+# Captures et cache Wrangler locaux
+/.shots/
+/.wrangler/
+/.open-next/

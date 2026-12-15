@@ -8,6 +8,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "build:cf": "opennextjs-cloudflare build",
+    "preview:cf": "wrangler dev",
     "lint": "eslint .",
     "test": "node --import tsx --test tests/unit.test.ts tests/insights.test.ts tests/blog.test.ts tests/garde-fous.test.ts tests/rapport.test.ts tests/surface.test.ts tests/accueil.test.ts",
     "lint:fix": "eslint . --fix",
@@ -35,6 +37,7 @@
     "@electric-sql/pglite": "^0.5.17",
     "@electric-sql/pglite-socket": "^0.2.20",
     "@eslint/js": "^9.39.5",
+    "@opennextjs/cloudflare": "^1.21.0",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/bcryptjs": "^2.4.6",
     "@types/node": "22.10.7",
@@ -54,7 +57,8 @@
     "tailwindcss": "^4.3.3",
     "tsx": "^4.23.1",
     "typescript": "5.7.3",
-    "typescript-eslint": "^8.70.0"
+    "typescript-eslint": "^8.70.0",
+    "wrangler": "^4.173.1"
   },
   "overrides": {
     "@typescript-eslint/typescript-estree": {
