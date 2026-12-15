@@ -45,7 +45,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "Quel est le lien entre Sentinel, Kayzen, Nexus et Konforme ?",
-    a: "Kayzen Web est l'agence lyonnaise qui porte le groupe Kayzen. Sentinel en est l'entité cybersécurité, aux côtés de Nexus (SEO et IA) et de Konforme (accessibilité EAA).",
+    a: "KAYZEN est l'éditeur du groupe : une agence web et un ensemble d'applications. Sentinel en est l'application de cybersécurité offensive, aux côtés de Nexus (SEO et IA) et de Konforme (accessibilité EAA).",
   },
   {
     q: "Mes données restent-elles confidentielles ?",

@@ -39,9 +39,8 @@ const jsonLd = {
       name: "Sentinel by Kayzen",
       url: "https://sentinel.kayzen-lyon.com",
       logo: "https://sentinel.kayzen-lyon.com/logo-mark.png",
-      parentOrganization: { "@type": "Organization", name: "Kayzen Web", url: "https://www.kayzen-lyon.com" },
-      areaServed: "FR",
-      address: { "@type": "PostalAddress", addressLocality: "Lyon", addressCountry: "FR" },
+      parentOrganization: { "@type": "Organization", name: "KAYZEN", url: "https://www.kayzen-lyon.com" },
+      areaServed: ["FR", "EU"],
       email: "contact@kayzen-lyon.fr",
     },
     {

@@ -31,7 +31,7 @@ test("FAQ : chaque réponse s'ouvre sur une définition", () => {
 test("Signaux de confiance et « En bref » : aucun superlatif invérifiable", () => {
   const tout = [...CONFIANCE.map((c) => `${c.valeur} ${c.libelle}`), ...EN_BREF].join(" ");
   assert.doesNotMatch(tout, /0 faux positif|24\/7|garanti|100 ?%|n°1|leader/i);
-  assert.match(EN_BREF.join(" "), /Tarek BELHADJ/);
+  assert.match(EN_BREF.join(" "), /KAYZEN/);
 });
 
 test("ancre et sommaire : ancres lisibles et uniques, titres vides ignorés", () => {

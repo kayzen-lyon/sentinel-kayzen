@@ -27,7 +27,7 @@ export default function CtaFinal() {
               rel="noopener noreferrer"
               className="text-brand underline underline-offset-2"
             >
-              Découvrir Kayzen Web
+              Découvrir KAYZEN
             <span className="sr-only"> (nouvel onglet)</span></a>
           </p>
         </div>

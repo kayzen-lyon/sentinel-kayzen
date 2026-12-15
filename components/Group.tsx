@@ -1,6 +1,6 @@
 const ENTITIES = [
   {
-    name: "Kayzen Web",
+    name: "KAYZEN",
     role: "Agence de création de sites internet",
     href: "https://www.kayzen-lyon.com",
     color: "brand",
@@ -41,8 +41,8 @@ export default function Group() {
             </h2>
             <p className="mt-4 text-lg text-muted">
               Sentinel rejoint Nexus et Konforme aux côtés de{" "}
-              <strong className="font-semibold text-fg">Kayzen Web</strong> :
-              même exigence, même équipe lyonnaise. Vos sites sont créés,
+              <strong className="font-semibold text-fg">l’agence KAYZEN</strong> :
+              même exigence, même équipe. Vos sites sont créés,
               référencés, rendus accessibles — et désormais protégés.
             </p>
 

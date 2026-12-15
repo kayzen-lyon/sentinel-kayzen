@@ -12,7 +12,7 @@ export const H1_ACCUEIL = { debut: "Le pentest IA qui trouve vos failles", fin: 
 
 /** « En bref » : l'essentiel de la page en quatre phrases factuelles. */
 export const EN_BREF = [
-  "Sentinel est une plateforme de test d’intrusion (pentest) par IA, conçue à Lyon par Tarek BELHADJ (Kayzen Web).",
+  "Sentinel est une plateforme de test d’intrusion (pentest) par IA, proposée aux entreprises de France et d’Europe par KAYZEN.",
   "Le scanner gratuit vérifie la configuration publique d’un site ; le pentest autonome exploite les failles et les prouve par un PoC, sur un domaine vérifié.",
   "Aucun test actif ne démarre sans autorisation écrite du client (document, périmètre et dates) vérifiée par le serveur.",
   "Le rapport de test d’intrusion est daté, réservé aux membres du compte, avec preuves chiffrées et secrets masqués.",

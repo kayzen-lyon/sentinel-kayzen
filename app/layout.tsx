@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     template: "%s | Sentinel by Kayzen",
   },
   description:
-    "Sentinel déploie des agents IA qui pensent comme de vrais hackers : ils exécutent votre code, trouvent les failles et les prouvent par des PoC réels. Audit managé + plateforme self-service. Une entité du groupe Kayzen (Lyon).",
+    "Sentinel déploie des agents IA qui pensent comme de vrais hackers : ils exécutent votre code, trouvent les failles et les prouvent par des PoC réels. Audit managé + plateforme self-service. Une application du groupe KAYZEN.",
   keywords: [
     "pentest IA",
     "test d'intrusion automatisé",
@@ -30,11 +30,10 @@ export const metadata: Metadata = {
     "OWASP Top 10",
     "bug bounty",
     "DevSecOps",
-    "Kayzen",
-    "Lyon",
+    "KAYZEN",
   ],
-  authors: [{ name: "Kayzen Web", url: "https://www.kayzen-lyon.com" }],
-  creator: "Kayzen Web",
+  authors: [{ name: "KAYZEN", url: "https://www.kayzen-lyon.com" }],
+  creator: "KAYZEN",
   openGraph: {
     type: "website",
     locale: "fr_FR",

@@ -9,7 +9,7 @@ const MANAGED = [
 ];
 
 const PLATFORM = [
-  "Scan passif instantané + pentest à la demande, 24/7",
+  "Scan passif instantané + pentest à la demande",
   "Deux moteurs : agents Strix (IA) ou OSS déterministe (Nuclei/testssl)",
   "Scan à chaque pull request : statut de check + commentaire",
   "Tickets Jira/Linear, alertes Slack, exports SARIF/CSV/JSON",

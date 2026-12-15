@@ -91,8 +91,7 @@ export default function SurfacePanel() {
         Les changements importants et critiques sont aussi envoyés par e-mail aux propriétaires et administrateurs.
       </p>
       <p className="mt-2 max-w-3xl text-sm text-muted">
-        Sur l&apos;offre Vercel Hobby, le contrôle automatique ne tourne qu&apos;une fois par jour (vers 6 h UTC) ; le bouton
-        « Contrôler maintenant » permet un passage immédiat.
+        Le bouton « Contrôler maintenant » permet un passage immédiat.
       </p>
 
       <form onSubmit={ajouter} className="card mt-5 flex flex-col gap-3 p-5 sm:flex-row sm:items-end">

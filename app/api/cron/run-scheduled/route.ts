@@ -6,12 +6,12 @@ import { controlerSurfacesDues } from "@/lib/attaque/surveillance";
 import { timingSafeEqual } from "node:crypto";
 
 export const runtime = "nodejs";
-// 300 s : durée maximale par défaut des fonctions Vercel (Fluid Compute), y compris sur l'offre Hobby.
+// 300 s : durée maximale d'une exécution du contrôle planifié.
 export const maxDuration = 300;
 
 /**
- * Point d'entrée Cron (Vercel) : exécute les surveillances planifiées dues.
- * Sécurisé par `CRON_SECRET` (Vercel envoie `Authorization: Bearer <CRON_SECRET>`).
+ * Point d'entrée du contrôle planifié : exécute les surveillances planifiées dues.
+ * Sécurisé par `CRON_SECRET` (l'appelant envoie `Authorization: Bearer <CRON_SECRET>`).
  * Sans secret configuré, l'endpoint est fermé (503) pour éviter tout déclenchement public.
  */
 export async function GET(req: Request) {

@@ -14,6 +14,7 @@ const PLANS = [
       "Rapport commenté + PoC validés",
       "Plan de remédiation priorisé",
       "Restitution avec vos équipes",
+      "Paiement en trois étapes",
     ],
   },
   {
@@ -25,8 +26,8 @@ const PLANS = [
     href: "/signup",
     highlight: true,
     features: [
-      "Cibles et dépôts illimités*",
-      "Scans à la demande, 24/7",
+      "Jusqu'à 10 domaines et 20 pentests par mois*",
+      "Scans passifs à la demande, sans limite",
       "Intégration CI/CD (GitHub, GitLab…)",
       "Autofix en pull requests",
       "Surveillance continue & alertes",
@@ -118,7 +119,7 @@ export default function Pricing() {
           ))}
         </div>
         <p className="mt-8 text-center text-xs text-subtle">
-          * Selon l'offre. Le compte gratuit inclut 30 scans passifs par mois et 1 domaine ; le pentest autonome fait partie de l'offre Plateforme. Tarifs indicatifs HT — un devis précis est établi après
+          * Selon l'offre. Le compte gratuit inclut 30 scans passifs par mois et 1 domaine ; le pentest autonome fait partie de l'offre Plateforme. Prix nets : TVA non applicable, art. L. 233-3 du CIBS. Un devis précis est établi après
           cadrage du périmètre.
         </p>
         <ComparatifOffres />
