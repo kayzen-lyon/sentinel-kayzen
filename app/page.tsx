@@ -3,6 +3,7 @@ import Hero from "@/components/Hero";
 import Problem from "@/components/Problem";
 import Features from "@/components/Features";
 import HowItWorks from "@/components/HowItWorks";
+import KillChain from "@/components/KillChain";
 import Engines from "@/components/Engines";
 import Integrations from "@/components/Integrations";
 import Offers from "@/components/Offers";
@@ -99,6 +100,7 @@ export default function Page() {
         <Engines />
         <Features />
         <HowItWorks />
+        <KillChain />
         <Integrations />
         <Offers />
         <Coverage />

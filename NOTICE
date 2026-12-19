@@ -15,6 +15,13 @@ Copyright (c) 2026 Sachin Sharma
     grille de triage en 7 questions (« 7-Question Gate »), traduite et adaptée au
     contexte d'un audit sur son propre périmètre (lib/triage.ts).
 
+Decepticon — https://github.com/BitterSecurity/Decepticon
+Copyright (c) 2026 BitterSecurity
+  - Licence Apache-2.0 : concepts repris sans copie de code (implémentations originales) —
+    taxonomie de la kill-chain Red Team (phases reconnaissance → analyse) et roster d'agents
+    spécialistes organisés par phase (lib/killchain.ts, components/KillChain.tsx).
+    Voir docs/DECEPTICON-INTEGRATION.md pour la feuille de route complète.
+
 Bird Murmuration Text Animation — https://21st.dev/@kedhareswer/components/murmuration-wordmark
 Auteur : Kedhareswer Naidu
   - Licence MIT, d'après la page du composant (consultée le 23 novembre 2026) : animation de
