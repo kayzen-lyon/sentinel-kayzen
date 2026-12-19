@@ -39,6 +39,18 @@ const config = [
       "security/detect-possible-timing-attacks": "warn",
     },
   },
+  {
+    // components/InkOrbitHero.tsx : composant tiers (21st #36109, hero « Ink Orbit »).
+    // Sa sculpture générative sur <canvas> s'appuie volontairement sur un store en
+    // ref mutable synchronisé au rendu (requestAnimationFrame + lecture de .current) :
+    // un pattern légitime de rendu impératif, pas un bug. On garde ces deux règles du
+    // compilateur React en avertissement pour ce seul fichier, sans réécrire le moteur.
+    files: ["components/InkOrbitHero.tsx"],
+    rules: {
+      "react-hooks/immutability": "warn",
+      "react-hooks/refs": "warn",
+    },
+  },
 ];
 
 export default config;
