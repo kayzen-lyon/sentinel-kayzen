@@ -40,7 +40,7 @@ live), `playbook` et `instruction` (héritage Strix). Les concepts Decepticon s'
   (Active Directory, Cloud, Smart Contracts, Reversing, Analyste).
 - **Acceptation** : taxonomie unique réutilisable app + vitrine ; test unitaire vert.
 
-### A2 — Classement des findings par phase kill-chain
+### A2 — Classement des findings par phase kill-chain ★ (livré — Phase 2)
 - **Fichiers** : `lib/killchain.ts` (fonction `phasePourFinding`), branche dans
   `components/dashboard/PentestConsole.tsx` et `PentestReport.tsx` (regroupement par phase).
 - **Technique** : déduire la phase depuis la catégorie OWASP/CWE du constat et le nom de
@@ -48,7 +48,7 @@ live), `playbook` et `instruction` (héritage Strix). Les concepts Decepticon s'
 - **Effort** : Faible-Moyen. **Acceptation** : chaque constat est rangé sous une phase ;
   les phases vides n'apparaissent pas.
 
-### A3 — RoE (Rules of Engagement) formalisées
+### A3 — RoE (Rules of Engagement) formalisées ★ (livré — Phase 2)
 - **Apport Decepticon** : « operator-approved target and RoE » avant tout engagement Red.
 - **Fichiers** : migration `012_roe` (table `engagement_roe` : `job_id` ou `autorisation_id`,
   `scope_in`, `scope_out`, `fenetre_debut`, `fenetre_fin`, `intensite`, `autorise_par`,
@@ -58,7 +58,7 @@ live), `playbook` et `instruction` (héritage Strix). Les concepts Decepticon s'
 - **Effort** : Moyen. **Acceptation** : impossible de lancer un pentest offensif sans RoE
   acceptées ; RoE jointes au rapport.
 
-### A4 — Plan mode / OPPLAN
+### A4 — Plan mode / OPPLAN ★ (livré — Phase 3)
 - **Apport Decepticon** : mode Plan optionnel (discussion + 7 documents de planification)
   avant exécution, piloté par un orchestrateur.
 - **Fichiers** : réutilise `playbook` + `instruction` ; nouveau `lib/opplan.ts` (structure
@@ -67,7 +67,7 @@ live), `playbook` et `instruction` (héritage Strix). Les concepts Decepticon s'
 - **Effort** : Moyen. **Acceptation** : un OPPLAN peut être rédigé, revu et validé avant
   lancement ; versionné avec le job.
 
-### A5 — Graphe de connaissance d'attaque (chaînes)
+### A5 — Graphe de connaissance d'attaque (chaînes) ★ (livré — Phase 4)
 - **Apport Decepticon** : Neo4j relie hôtes, identifiants, pivots, findings en chaînes.
 - **Fichiers** : pas de Neo4j (serverless) → modèle **relationnel léger** dans Postgres
   (`attack_edges` : `job_id`, `from_node`, `to_node`, `relation`) + rendu graphe côté client
@@ -75,7 +75,7 @@ live), `playbook` et `instruction` (héritage Strix). Les concepts Decepticon s'
 - **Effort** : Moyen-Élevé. **Acceptation** : au moins une chaîne d'attaque affichée depuis
   les findings reliés ; dégrade proprement si aucun lien.
 
-### A6 — Cellule Blue / Offensive Vaccine
+### A6 — Cellule Blue / Offensive Vaccine ★ (livré — Phase 3)
 - **Apport Decepticon** : boucle attaque → défense → vérification ; chaque finding devient
   une amélioration défensive vérifiée.
 - **Fichiers** : réutilise le suivi de remédiation existant (`job_findings.status`,
@@ -93,7 +93,7 @@ Même emplacement que Strix : le moteur offensif ne tourne **que** dans le worke
 dans la route serverless (plafond de durée). On ajoute un **troisième moteur** à côté de
 `strix` et `oss`.
 
-### B1 — Troisième moteur `decepticon`
+### B1 — Troisième moteur `decepticon` ★ (livré — Phase 5)
 - **Fichiers** : type `ScanEngine` (`lib/github.ts`) → ajouter `'decepticon'` ;
   colonne `jobs.engine` CHECK (`lib/migrations.ts`, migration `013_moteur_decepticon`) ;
   nouveau workflow `worker/github-actions/decepticon-pentest.yml` (lance le Docker Compose
@@ -105,7 +105,7 @@ dans la route serverless (plafond de durée). On ajoute un **troisième moteur**
   réels dans la console ; coût LLM borné et affiché ; échec infra → statut `error` propre.
 - **Garde-fous** : runner **privé** (logs non publics) ; quota strict ; aucun secret loggé.
 
-### B2 — Normalisation des findings Decepticon → format Sentinel
+### B2 — Normalisation des findings Decepticon → format Sentinel ★ (livré — Phase 5)
 - **Fichiers** : `worker/github-actions/push_decepticon_findings.py` (mappe la sortie
   Decepticon vers `{nativeId, title, severity, cvss, payload}` attendu par `ingest`).
 - **Effort** : Moyen. **Acceptation** : parité de format avec Strix/OSS dans la console.
@@ -118,7 +118,7 @@ dans la route serverless (plafond de durée). On ajoute un **troisième moteur**
 - **Fichiers** : `components/KillChain.tsx` inséré dans `app/page.tsx`.
 - **Apport** : montrer que Sentinel enchaîne une vraie kill-chain Red Team, pas un scanner.
 
-### C2 — Enrichir `Engines.tsx` et les offres
+### C2 — Enrichir `Engines.tsx` et les offres ★ (livré — Phase 5)
 - **Fichiers** : `components/Engines.tsx` (mentionner le moteur `decepticon` quand B1 est
   câblé), `components/Offers.tsx` / `lib/plans.ts` (offre « Red Team autonome »).
 - **Effort** : Faible. **Acceptation** : cohérence vitrine ↔ moteurs réellement disponibles.
@@ -128,9 +128,22 @@ dans la route serverless (plafond de durée). On ajoute un **troisième moteur**
 ## Séquencement
 
 1. **Phase 1 (livré)** : A1 + C1 — taxonomie kill-chain + section vitrine (serverless, testé).
-2. **Phase 2** : A2 (classement findings) + A3 (RoE) — valeur produit immédiate, sans Docker.
-3. **Phase 3** : A4 (OPPLAN) + A6 (Offensive Vaccine).
-4. **Phase 4** : A5 (graphe d'attaque).
-5. **Phase 5** : B1 + B2 (moteur Decepticon dans le worker) + C2 — le plus lourd, en dernier.
+2. **Phase 2 (livré)** : A2 (classement findings) + A3 (RoE) — valeur produit immédiate, sans Docker.
+3. **Phase 3 (livré)** : A4 (OPPLAN) + A6 (Offensive Vaccine).
+4. **Phase 4 (livré)** : A5 (graphe d'attaque).
+5. **Phase 5 (livré)** : B1 + B2 (moteur Decepticon dans le worker) + C2 — le plus lourd, en dernier.
 
 Chaque phase reste **build-verte** et testée avant la suivante.
+
+## Reste à brancher (hors code applicatif)
+
+Tout le cœur applicatif est livré, testé et build-vert. Côté runner, il reste une
+opération d'exploitation, hors de ce dépôt :
+
+- **Invocation headless de Decepticon** dans `worker/github-actions/decepticon-pentest.yml`
+  (étape « Run engagement », POINT D'INTÉGRATION) : brancher le lancement non-interactif
+  de la version installée, produisant `decepticon_out/findings.json` (+ `report.md`,
+  `run.json`). Tant que ce n'est pas fait, un job `decepticon` remonte un statut `error`
+  propre — le reste du pipeline (ingestion, console, rapport, kill-chain) fonctionne.
+- **Secrets du dépôt runner** : `WORKER_INGEST_SECRET`, `GEMINI_API_KEY`, et l'activation
+  `MOTEUR_IA=1` côté hébergeur pour exposer le moteur.
