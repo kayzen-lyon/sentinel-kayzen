@@ -84,6 +84,44 @@ export async function validateTargetUrl(input: string): Promise<UrlCheck> {
 export type SafeFetchOptions = RequestInit & { timeoutMs?: number };
 
 /**
+ * Construit un dispatcher undici qui épingle la connexion aux adresses `ips` déjà validées :
+ * la résolution DNS que `fetch` referait est court-circuitée, donc un rebinding DNS entre la
+ * validation et la connexion (TOCTOU) ne peut plus réorienter la requête vers une IP interne.
+ * Le nom d'hôte reste utilisé pour le SNI/TLS et l'en-tête Host. Renvoie `null` si undici n'est
+ * pas disponible (ex. runtime Cloudflare Workers, où `global_fetch_strictly_public` bloque déjà
+ * les cibles internes) ; l'appelant retombe alors sur le `fetch` re-validé.
+ */
+async function dispatcherEpingle(
+  ips: string[]
+): Promise<{ close(): Promise<void> } | null> {
+  try {
+    const { Agent } = await import("undici");
+    return new Agent({
+      connect: {
+        lookup(
+          _hostname: string,
+          options: { all?: boolean },
+          callback: (
+            err: Error | null,
+            address: string | { address: string; family: number }[],
+            family?: number
+          ) => void
+        ) {
+          const entries = ips.map((address) => ({
+            address,
+            family: net.isIP(address) === 6 ? 6 : 4,
+          }));
+          if (options && options.all) callback(null, entries);
+          else callback(null, entries[0].address, entries[0].family);
+        },
+      },
+    }) as unknown as { close(): Promise<void> };
+  } catch {
+    return null;
+  }
+}
+
+/**
  * `fetch` durci anti-SSRF : chaque saut (URL initiale ET chaque redirection) est re-validé via
  * {@link validateTargetUrl}. Une redirection vers une adresse interne/privée (ex. métadonnées
  * cloud `169.254.169.254`) ou un schéma non http(s) interrompt la requête au lieu d'être suivie.
@@ -105,19 +143,28 @@ export async function safeFetch(
     const check = await validateTargetUrl(current);
     if (!check.ok) return null;
 
+    // Épingle la connexion aux IP publiques validées : `fetch` ne refait pas sa propre
+    // résolution (sinon un rebinding DNS pourrait viser une IP interne après validation).
+    const ips = await adressesPubliques(check.url.hostname);
+    if (!ips) return null;
+    const dispatcher = await dispatcherEpingle(ips);
+
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), opts.timeoutMs ?? 12000);
     let res: Response;
     try {
-      res = await fetch(check.url.toString(), {
+      const init: RequestInit & { dispatcher?: unknown } = {
         ...opts,
         redirect: "manual",
         signal: ctrl.signal,
-      });
+      };
+      if (dispatcher) init.dispatcher = dispatcher;
+      res = await fetch(check.url.toString(), init);
     } catch {
       return null;
     } finally {
       clearTimeout(t);
+      if (dispatcher) await dispatcher.close().catch(() => {});
     }
 
     if (manual) return res;
