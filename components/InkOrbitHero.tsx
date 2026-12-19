@@ -339,7 +339,7 @@ function DemoDialog({ steps, onClose, reduced }: { steps: InkDemoStep[]; onClose
   const done = elapsed >= total
   return (
     <div className="ih-modal" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="ih-dialog" role="dialog" aria-modal="true" aria-label="Product demo">
+      <div className="ih-dialog" role="dialog" aria-modal="true" aria-label="Démonstration produit">
         <div className="ih-dialog-head">
           <span>
             <i className="ih-live" />
@@ -1026,7 +1026,7 @@ function InkOrbitSculpture({
         ref={canvasRef}
         role="img"
         tabIndex={interactive ? 0 : -1}
-        aria-label={interactive ? "Ink sculpture. Drag or use the arrow keys to rotate; press Enter to reforge it." : "Ink sculpture"}
+        aria-label={interactive ? "Sculpture d'encre interactive. Glissez ou utilisez les flèches pour la faire tourner ; appuyez sur Entrée pour la reforger." : "Sculpture d'encre"}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}

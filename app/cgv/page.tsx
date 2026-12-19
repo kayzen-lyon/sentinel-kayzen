@@ -23,7 +23,7 @@ export default function Page() {
       <p>
         Tarek BELHADJ, entrepreneur individuel exerçant sous le nom commercial KAYZEN,
         SIRET 493&nbsp;857&nbsp;262&nbsp;00098, immatriculé au Registre National des
-        Entreprises, code APE 62.01Z, TVA non applicable (art. L.&nbsp;233-3 du CIBS),
+        Entreprises, code APE 62.01Z, TVA non applicable (art. 293&nbsp;B du CGI),
         adresse&nbsp;: 6, rue Pierre Termier, 69009 Lyon. Téléphone&nbsp;:
         <a href="tel:+33487776861">+33&nbsp;(0)4&nbsp;87&nbsp;77&nbsp;68&nbsp;61</a> —
         E-mail&nbsp;: <a href="mailto:contact@kayzen-lyon.fr">contact@kayzen-lyon.fr</a>.
@@ -38,7 +38,7 @@ export default function Page() {
       </ul>
 
       <h2>3. Prestations proposées</h2>
-      <p>Le Prestataire propose deux modalités, décrites sur la page Tarifs&nbsp;:</p>
+      <p>Le Prestataire propose deux modalités, décrites dans <Link href="/#tarifs">nos offres</Link>&nbsp;:</p>
       <ul>
         <li>
           <strong>Audit managé</strong>&nbsp;: prestation de test d'intrusion menée et
@@ -54,9 +54,9 @@ export default function Page() {
 
       <h2>4. Prix</h2>
       <p>
-        Les prix des abonnements et prestations sont indiqués sur la page Tarifs et/ou
+        Les prix des abonnements et prestations sont indiqués dans <Link href="/#tarifs">nos offres</Link> et/ou
         dans le devis remis au Client, en euros, nets de TVA (TVA non applicable,
-        art.&nbsp;L.&nbsp;233-3 du CIBS). Le Prestataire peut modifier ses prix à tout moment&nbsp;; le
+        art.&nbsp;293&nbsp;B du CGI). Le Prestataire peut modifier ses prix à tout moment&nbsp;; le
         prix applicable est celui en vigueur au jour de la commande ou du renouvellement.
       </p>
 

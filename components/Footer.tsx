@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- vignettes locales ; next/image impose un style en ligne que la CSP interdit */
 import Link from "next/link";
+import { BrandLogo } from "@/components/BrandLogo";
 import CookieSettingsLink from "@/components/CookieSettingsLink";
 import { COMPANY, FLAGSHIP_APPS } from "@/lib/company";
 
@@ -135,7 +136,7 @@ export default function Footer() {
         <div className="mt-12 grid grid-cols-1 gap-10 border-t border-white/10 pt-10 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-4">
             <Link href="/" className="group inline-flex items-center gap-2.5">
-              <img src="/logo-mark.png" decoding="async" alt="" width={40} height={40} loading="lazy" className="w-10 shrink-0 transition-transform duration-500 group-hover:scale-105" />
+              <BrandLogo width={40} height={40} loading="lazy" className="w-10 shrink-0 transition-transform duration-500 group-hover:scale-105" />
               <span className="flex flex-col leading-none">
                 <span className="font-heading text-lg font-bold uppercase tracking-tight text-white">Sentinel</span>{" "}
                 <span className="mt-1 text-[0.6rem] font-semibold uppercase tracking-[0.22em] text-white/70">by Kayzen</span>

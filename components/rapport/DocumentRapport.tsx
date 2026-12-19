@@ -1,5 +1,5 @@
-/* eslint-disable @next/next/no-img-element -- logo local ; next/image impose un style en ligne que la CSP interdit */
 import type { ReactNode } from "react";
+import { BrandLogo } from "@/components/BrandLogo";
 import { COMPANY } from "@/lib/company";
 import {
   LIBELLE_EFFORT,
@@ -424,7 +424,7 @@ export default function DocumentRapport({ m, outils, conservation }: { m: Modele
         {/* ---------- Couverture ---------- */}
         <div className="doc-couverture">
           <div className="marque">
-            <img src="/logo-mark.png" alt="" width={34} height={34} />
+            <BrandLogo width={34} height={34} />
             <span>KAYZEN · SENTINEL</span>
           </div>
           <p className="surtitre">Test d’intrusion</p>

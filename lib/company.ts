@@ -6,7 +6,9 @@
 export const COMPANY = {
   name: "KAYZEN",
   product: "Sentinel",
-  legalName: "KAYZEN EI",
+  // Identité juridique exacte (cf. /mentions-legales et /cgv) : entrepreneur
+  // individuel exerçant sous le nom commercial KAYZEN.
+  legalName: "Tarek BELHADJ (KAYZEN)",
   site: "https://sentinel.kayzen-lyon.com",
   agency: "https://www.kayzen-lyon.com",
   email: "contact@kayzen-lyon.fr",

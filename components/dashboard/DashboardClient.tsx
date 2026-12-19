@@ -1,7 +1,7 @@
 "use client";
-/* eslint-disable @next/next/no-img-element -- petit logo local ; next/image impose un style en ligne que la CSP interdit */
 
 import Link from "next/link";
+import { BrandLogo } from "@/components/BrandLogo";
 import { useEffect, useRef, useState } from "react";
 import type { ScanResult } from "@/lib/scanner";
 import ScanResultView, { type ScanComparison } from "./ScanResultView";
@@ -437,7 +437,7 @@ export default function DashboardClient({
 
                 {!scanning && !result && (
                   <div className="card grid place-items-center p-12 text-center">
-                    <img src="/logo-mark.png" decoding="async" alt="" width={64} height={64} className="w-16 opacity-40" />
+                    <BrandLogo width={64} height={64} className="w-16 opacity-40" />
                     <p className="mt-4 font-heading text-lg font-semibold text-fg">
                       Aucun scan pour le moment
                     </p>

@@ -1,7 +1,7 @@
 "use client";
-/* eslint-disable @next/next/no-img-element -- petit logo local ; next/image impose un style en ligne que la CSP interdit */
 
 import { useEffect } from "react";
+import { BrandLogo } from "@/components/BrandLogo";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -142,14 +142,7 @@ export default function DashboardShell({
             <SidebarMenuItem>
               <SidebarMenuButton asChild tooltip="Vue d'ensemble" className="h-12 data-[active=true]:bg-transparent">
                 <Link href="/dashboard">
-                  <img
-                    src="/logo-mark.png"
-                    decoding="async"
-                    alt=""
-                    width={32}
-                    height={32}
-                    className="size-8 shrink-0 rounded-lg"
-                  />
+                  <BrandLogo width={32} height={32} className="size-8 shrink-0 rounded-lg" />
                   <span className="grid flex-1 text-left leading-tight">
                     <span className="truncate font-heading text-sm font-bold text-heading">Sentinel</span>
                     <span className="truncate text-xs text-subtle">

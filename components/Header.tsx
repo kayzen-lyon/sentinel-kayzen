@@ -1,7 +1,7 @@
 "use client";
-/* eslint-disable @next/next/no-img-element -- petit logo local ; next/image impose un style en ligne que la CSP interdit */
 
 import Link from "next/link";
+import { BrandLogo } from "@/components/BrandLogo";
 import { useEffect, useRef, useState } from "react";
 import DigitalContactCard from "@/components/DigitalContactCard";
 import ThemeToggle from "@/components/ui/ThemeToggle";
@@ -150,7 +150,7 @@ export default function Header() {
           aria-label="Navigation principale"
         >
           <Link href="/" className="relative z-50 flex items-center gap-2.5" onClick={() => setOpen(false)}>
-            <img src="/logo-mark.png" decoding="async" alt="" width={44} height={44} className="w-11 shrink-0" />
+            <BrandLogo width={44} height={44} className="w-11 shrink-0" />
             <span className="flex flex-col leading-none">
               <span className="font-heading text-lg font-bold uppercase tracking-tight text-heading sm:text-xl">
                 Sentinel
