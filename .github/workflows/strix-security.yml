@@ -26,6 +26,9 @@ jobs:
         run: pip install strix-agent
 
       - name: Run Strix on the pull request
+        # Non bloquant : une panne d'infra (quota/rate-limit Gemini, modèle saturé)
+        # ne doit pas bloquer les PR. Le scan tourne et reste visible dans les logs.
+        continue-on-error: true
         env:
           STRIX_LLM: ${{ vars.STRIX_MODEL || 'gemini/gemini-3.8-flash' }}
           LLM_API_KEY: ${{ secrets.GEMINI_API_KEY }}
