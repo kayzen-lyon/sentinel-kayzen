@@ -161,6 +161,7 @@ test("getPlaybook — id connu, inconnu, vide", () => {
 test("engineEventType — sélection du workflow runner", () => {
   assert.equal(engineEventType("oss"), "oss-scan");
   assert.equal(engineEventType("strix"), "strix-scan");
+  assert.equal(engineEventType("decepticon"), "decepticon-scan");
   assert.equal(engineEventType(undefined), "strix-scan");
 });
 
@@ -407,9 +408,11 @@ test("choisirMoteur : open source par défaut, Strix seulement si demandé et ac
   const avant = process.env.MOTEUR_IA;
   delete process.env.MOTEUR_IA;
   assert.equal(choisirMoteur("strix"), "oss");
+  assert.equal(choisirMoteur("decepticon"), "oss");
   assert.equal(choisirMoteur(undefined), "oss");
   process.env.MOTEUR_IA = "1";
   assert.equal(choisirMoteur("strix"), "strix");
+  assert.equal(choisirMoteur("decepticon"), "decepticon");
   assert.equal(choisirMoteur("oss"), "oss");
   if (avant === undefined) delete process.env.MOTEUR_IA;
   else process.env.MOTEUR_IA = avant;

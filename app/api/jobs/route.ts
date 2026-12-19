@@ -5,7 +5,7 @@ import { validateTargetUrl } from "@/lib/ssrf";
 import { isHostVerified } from "@/lib/domains";
 import { checkRateLimit } from "@/lib/ratelimit";
 import { createJob, listJobs, updateJobSystem, type JobMode } from "@/lib/jobs";
-import { appBaseUrl, dispatchWorkerRun, choisirMoteur, githubConfigured } from "@/lib/github";
+import { appBaseUrl, dispatchWorkerRun, choisirMoteur, estMoteurIa, githubConfigured } from "@/lib/github";
 import { canLaunch, canManage, getOrg } from "@/lib/orgs";
 import { getActiveOrg } from "@/lib/activeorg";
 import { refusSansAutorisation } from "@/lib/autorisations";
@@ -89,20 +89,19 @@ export async function POST(req: Request) {
   const refus = await refusSansAutorisation(orgId, check.url.hostname);
   if (refus) return NextResponse.json({ error: refus }, { status: 403 });
 
-  // Les playbooks sont des consignes pour le moteur IA : le moteur open source ne les suit pas.
-  const playbook = choisirMoteur(body.engine) === "strix" ? getPlaybook(body.playbook) : null;
+  const engine = choisirMoteur(body.engine);
+  // Les playbooks sont des consignes pour un moteur IA : le moteur open source ne les suit pas.
+  const playbook = estMoteurIa(engine) ? getPlaybook(body.playbook) : null;
   const mode: JobMode = playbook
     ? playbook.mode
     : body.mode === "deep"
       ? "deep"
       : "standard";
-  const engine = choisirMoteur(body.engine);
-  // Ciblage : la carte de surface du dernier scan approfondi de ce domaine oriente Strix
+  // Ciblage : la carte de surface du dernier scan approfondi de ce domaine oriente le moteur IA
   // vers les points d'entrée prioritaires (chemins de l'hôte vérifié uniquement).
-  const surface =
-    engine === "strix"
-      ? await latestSurface(session.id, orgId, check.url.hostname).catch(() => null)
-      : null;
+  const surface = estMoteurIa(engine)
+    ? await latestSurface(session.id, orgId, check.url.hostname).catch(() => null)
+    : null;
   const focus = surface ? surfaceInstruction(surface) : null;
   const instruction = [playbook?.instruction, focus].filter(Boolean).join("\n\n") || null;
 

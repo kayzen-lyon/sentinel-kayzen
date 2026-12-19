@@ -413,4 +413,14 @@ export const MIGRATIONS: Migration[] = [
       CHECK (intensite IN ('passive','standard','agressive'));
   `,
   },
+  {
+    id: "013_moteur_decepticon",
+    sql: `
+    -- Troisième moteur : Decepticon (agent Red Team autonome, Apache-2.0), exécuté dans le
+    -- worker GitHub Actions comme Strix. On étend la contrainte posée en 011 (strix/oss).
+    ALTER TABLE jobs DROP CONSTRAINT IF EXISTS jobs_engine_check;
+    ALTER TABLE jobs ADD CONSTRAINT jobs_engine_check
+      CHECK (engine IN ('strix','oss','decepticon'));
+  `,
+  },
 ];
