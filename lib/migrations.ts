@@ -402,4 +402,15 @@ export const MIGRATIONS: Migration[] = [
     ALTER TABLE gh_installations ADD COLUMN IF NOT EXISTS confirme_le timestamptz;
   `,
   },
+  {
+    id: "012_roe_exclusions_intensite",
+    sql: `
+    -- Règles d'engagement (RoE) : complète l'autorisation écrite de deux notions reprises
+    -- de la kill-chain Decepticon — les exclusions (scope-out) et l'intensité maximale.
+    -- Un hôte exclu n'est jamais couvert, même s'il appartient au périmètre (lib/autorisations.ts).
+    ALTER TABLE autorisations_test ADD COLUMN IF NOT EXISTS exclusions text[] NOT NULL DEFAULT '{}';
+    ALTER TABLE autorisations_test ADD COLUMN IF NOT EXISTS intensite text NOT NULL DEFAULT 'standard'
+      CHECK (intensite IN ('passive','standard','agressive'));
+  `,
+  },
 ];

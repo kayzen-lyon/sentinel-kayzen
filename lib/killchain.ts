@@ -90,6 +90,61 @@ export const KILL_CHAIN: PhaseKillChain[] = [
   },
 ];
 
+/** Correspondance catégorie OWASP Top 10 → phase de la kill-chain (préfixe « A01 »… « A10 »). */
+const PHASE_PAR_OWASP: Record<string, string> = {
+  A01: "exploitation", // Contrôle d'accès défaillant (IDOR, élévation)
+  A02: "recherche-vulnerabilites", // Défaillances cryptographiques
+  A03: "exploitation", // Injection
+  A04: "recherche-vulnerabilites", // Conception non sécurisée
+  A05: "reconnaissance", // Mauvaise configuration
+  A06: "recherche-vulnerabilites", // Composants vulnérables / obsolètes
+  A07: "exploitation", // Défaillances d'authentification
+  A08: "recherche-vulnerabilites", // Intégrité logicielle et des données
+  A09: "reconnaissance", // Défauts de journalisation / supervision
+  A10: "exploitation", // SSRF
+};
+
+export type FindingPourPhase = {
+  /** Code OWASP du constat, ex. "A03:2021" ou "A03". */
+  owasp?: string | null;
+  cwe?: string | null;
+  title?: string | null;
+  category?: string | null;
+  /** Nature du constat telle que normalisée par le rapport. */
+  nature?: "exploitation" | "configuration" | null;
+};
+
+/**
+ * Déduit la phase de la kill-chain d'un constat, sans nouvelle donnée en base : on s'appuie
+ * sur la catégorie OWASP, la nature et des indices dans l'intitulé. Heuristique assumée —
+ * les constats web se concentrent sur les phases 01→04 ; les phases plus tardives
+ * (post-exploitation, mouvement latéral) n'apparaissent que si un constat les signale.
+ * Renvoie toujours un id présent dans KILL_CHAIN.
+ */
+export function phasePourFinding(f: FindingPourPhase): string {
+  const texte = `${f.title ?? ""} ${f.category ?? ""}`.toLowerCase();
+  if (/(escalade|privil[eè]g|exfiltr|post[- ]exploit|persistan)/.test(texte)) return "post-exploitation";
+  if (/(mouvement lat[eé]ral|lat[eé]ral|pivot)/.test(texte)) return "mouvement-lateral";
+  const code = (f.owasp ?? "").trim().slice(0, 3).toUpperCase();
+  if (code in PHASE_PAR_OWASP) return PHASE_PAR_OWASP[code];
+  if (f.nature === "configuration") return "reconnaissance";
+  return "recherche-vulnerabilites";
+}
+
+/**
+ * Regroupe des éléments par phase de kill-chain, dans l'ordre des phases, en ne gardant que
+ * les phases non vides. `phaseDe` renvoie l'id de phase d'un élément (voir phasePourFinding).
+ */
+export function grouperParPhase<T>(
+  items: readonly T[],
+  phaseDe: (item: T) => string
+): { phase: PhaseKillChain; items: T[] }[] {
+  return KILL_CHAIN.map((phase) => ({
+    phase,
+    items: items.filter((it) => phaseDe(it) === phase.id),
+  })).filter((g) => g.items.length > 0);
+}
+
 export type AgentSpecialiste = {
   id: string;
   nom: string;

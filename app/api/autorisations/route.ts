@@ -7,6 +7,7 @@ import { checkRateLimit } from "@/lib/ratelimit";
 import { logAudit } from "@/lib/audit";
 import {
   creerAutorisation,
+  type Intensite,
   listAutorisations,
   normaliserHote,
   revoquerAutorisation,
@@ -49,9 +50,17 @@ export async function POST(req: Request) {
   const perimetre = brut.map(normaliserHote);
   if (perimetre.some((h) => !h))
     return NextResponse.json({ error: "Périmètre : un hôte par ligne (ex. app.exemple.fr ou *.exemple.fr)." }, { status: 400 });
+  const brutExcl = String(form.get("exclusions") || "")
+    .split(/[\s,;]+/)
+    .filter(Boolean);
+  const exclusions = brutExcl.map(normaliserHote);
+  if (exclusions.some((h) => !h))
+    return NextResponse.json({ error: "Exclusions : un hôte par ligne (ex. prod.exemple.fr ou *.exemple.fr)." }, { status: 400 });
   const input = {
     client: String(form.get("client") || ""),
     perimetre: [...new Set(perimetre as string[])],
+    exclusions: [...new Set(exclusions as string[])],
+    intensite: String(form.get("intensite") || "standard"),
     debut: String(form.get("debut") || ""),
     fin: String(form.get("fin") || ""),
     documentType: fichier instanceof File ? fichier.type : "",
@@ -62,6 +71,7 @@ export async function POST(req: Request) {
 
   const id = await creerAutorisation(orgId, session.id, {
     ...input,
+    intensite: input.intensite as Intensite, // validé par validerAutorisation ci-dessus
     documentNom: fichier.name.slice(0, 200),
     document: Buffer.from(await fichier.arrayBuffer()),
   });

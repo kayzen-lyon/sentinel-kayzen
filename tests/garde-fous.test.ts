@@ -109,6 +109,14 @@ test("autorisationCouvre : dates incluses, révocation", () => {
   assert.ok(!autorisationCouvre({ ...a, revoked_at: "2026-11-10" }, "exemple.fr", new Date("2026-11-15")));
 });
 
+test("autorisationCouvre : exclusions (scope-out) prioritaires sur le périmètre", () => {
+  const a = { perimetre: ["*.exemple.fr"], exclusions: ["prod.exemple.fr"], debut: "2026-11-01", fin: "2026-11-30", revoked_at: null };
+  const quand = new Date("2026-11-15T12:00:00Z");
+  assert.ok(autorisationCouvre(a, "api.exemple.fr", quand), "hôte du périmètre non exclu : couvert");
+  assert.ok(!autorisationCouvre(a, "prod.exemple.fr", quand), "hôte exclu : jamais couvert");
+  assert.ok(autorisationCouvre({ ...a, exclusions: [] }, "prod.exemple.fr", quand), "sans exclusion : couvert");
+});
+
 test("validerAutorisation : champs obligatoires et document", () => {
   const ok = { client: "ACME", perimetre: ["exemple.fr"], debut: "2026-11-01", fin: "2026-11-30", documentType: "application/pdf", documentTaille: 1000 };
   assert.deepEqual(validerAutorisation(ok), []);
@@ -116,4 +124,6 @@ test("validerAutorisation : champs obligatoires et document", () => {
   assert.equal(validerAutorisation({ ...ok, debut: "2026-12-01" }).length, 1);
   assert.equal(validerAutorisation({ ...ok, documentType: "text/html" }).length, 1);
   assert.equal(validerAutorisation({ ...ok, documentTaille: 6 * 1024 * 1024 }).length, 1);
+  assert.deepEqual(validerAutorisation({ ...ok, intensite: "agressive" }), []);
+  assert.equal(validerAutorisation({ ...ok, intensite: "nucleaire" }).length, 1);
 });
