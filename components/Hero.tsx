@@ -1,67 +1,41 @@
-/* Premier écran : le texte à gauche, la nuée (mots du pentest) posée sur un pan bleu nuit
-   coupé net en biais (styles .apv-hero-* dans globals.css). La nuée est figée si l'utilisateur
-   limite les animations. Chiffres du bandeau : faits vérifiables (lib/accueil.ts). */
-import Link from "next/link";
-import { Nuee } from "@/components/Nuee";
+/* Premier écran : hero « Ink Orbit » (composant 21st #36109) porté à la charte
+   Sentinel et rendu CSP-propre (styles dans globals.css, cf. InkOrbitHero.tsx).
+   Le blason de la marque est intégré dans l'eyebrow, les CTA sont de vrais liens
+   (SEO + pas de fonction serveur→client), et le bandeau de chiffres factuels
+   (lib/accueil.ts) est conservé sous le hero. */
+import InkOrbitHero from "@/components/InkOrbitHero";
 import { CONFIANCE, H1_ACCUEIL } from "@/lib/accueil";
 import { COMPANY } from "@/lib/company";
 
 export default function Hero() {
   return (
-    <section id="contenu" className="apv-hero">
-      <div className="apv-hero-top">
-        <div className="apv-hero-panel" aria-hidden="true" />
-        <div className="container-x apv-hero-grid">
-          <div>
-            <p className="eyebrow reveal mb-5">Cybersécurité offensive · Groupe Kayzen</p>
-
-            {/* Pas d'animation d'entrée sur le h1 : c'est l'élément LCP. */}
-            <h1 className="leading-[1.06] text-fg" data-size="hero">
-              {H1_ACCUEIL.debut}{" "}
-              <span className="gradient-text">{H1_ACCUEIL.fin}</span>
-            </h1>
-
-            <p className="reveal mt-6 max-w-xl text-fg" data-size="lg" data-delay="120">
-              Sentinel déploie des agents autonomes qui exécutent réellement votre
-              application, exploitent les vulnérabilités et les prouvent par des{" "}
-              <strong className="font-semibold">PoC concrets</strong>, relus avant de
-              vous être remontés. Uniquement sur les domaines que vous nous autorisez par écrit à tester.
-            </p>
-
-            <div className="reveal mt-8 flex flex-col gap-3 sm:flex-row" data-delay="180">
-              <Link href="/signup" className="btn btn-primary btn-lg w-full sm:w-auto">
-                Scanner mon site gratuitement
-                <IconArrow />
-              </Link>
-              <a href={COMPANY.bookingUrl} className="btn btn-ghost btn-lg w-full sm:w-auto">
-                Réserver un échange de 30 min
-              </a>
-            </div>
-
-            <ul className="reveal mt-6 flex flex-wrap gap-2" data-delay="220">
-              {["Moteur open-source Strix", "PoC validés", "Rapports prêts pour la conformité"].map(
-                (t) => (
-                  <li key={t} className="chip">
-                    <span className="inline-block h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true" />
-                    {t}
-                  </li>
-                )
-              )}
-            </ul>
-          </div>
-
-          <div className="apv-hero-visual">
-            <Nuee
-              words={["PENTEST", "OWASP", "CVE"]}
-              palette={{ skyTop: "#0d1621", skyLow: "#3a1a12", sun: "#e16d47", ink: "#f3bd49" }}
-              anchor={{ x: 0.5, y: 0.5, width: 0.82 }}
-              anchorMobile={{ x: 0.5, y: 0.5, width: 0.86 }}
-              reeds={false}
-              className="h-[320px] rounded-2xl sm:h-[400px] lg:h-[460px]"
-            />
-          </div>
-        </div>
-      </div>
+    <section id="contenu">
+      <InkOrbitHero
+        theme="light"
+        eyebrow={
+          <>
+            {/* blason de la marque (knockout transparent, servi par Next) */}
+            <img src="/logo-mark.png" width={28} height={28} alt="" aria-hidden="true" />
+            Cybersécurité offensive · Groupe Kayzen
+          </>
+        }
+        titleTop={H1_ACCUEIL.debut}
+        /* une seule entrée : la ligne serif ne défile pas, le H1 reste stable (SEO + LCP) */
+        titleAccent={[H1_ACCUEIL.fin]}
+        description="Sentinel déploie des agents autonomes qui exécutent réellement votre application, exploitent les vulnérabilités et les prouvent par des PoC concrets, relus avant de vous être remontés. Uniquement sur les domaines que vous nous autorisez par écrit à tester."
+        primaryCta="Scanner mon site gratuitement"
+        primaryHref="/signup"
+        secondaryCta="Réserver un échange de 30 min"
+        secondaryHref={COMPANY.bookingUrl}
+        /* pas de faux compteur de clients : on masque la ligne « preuve » */
+        proof={null}
+        /* pas de boîte de démo fabriquée */
+        demoSteps={[]}
+        sculptureSeed={7}
+        sculptureInk="#1f3b61"
+        sculptureLabel="SENTINEL · 3D"
+        sculptureHint="Glissez pour tourner · Cliquez pour reforger"
+      />
 
       <div className="container-x">
         <dl className="band-dark apv-stats grid grid-cols-2 gap-6 px-6 py-8 md:grid-cols-4 md:px-10">
@@ -74,13 +48,5 @@ export default function Hero() {
         </dl>
       </div>
     </section>
-  );
-}
-
-function IconArrow() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
   );
 }
