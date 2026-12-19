@@ -8,6 +8,8 @@ type Autorisation = {
   id: string;
   client: string;
   perimetre: string[];
+  exclusions: string[];
+  intensite: string;
   debut: string;
   fin: string;
   document_nom: string;
@@ -17,6 +19,18 @@ type Autorisation = {
 
 const champ =
   "w-full rounded-xl border border-border-strong bg-bg px-4 py-3 text-fg outline-none placeholder:text-subtle focus:border-brand focus:ring-2 focus:ring-brand/30 disabled:opacity-60";
+
+// Intensités des règles d'engagement (miroir de lib/autorisations.ts, inlinées côté client).
+const INTENSITES: { value: string; label: string }[] = [
+  { value: "passive", label: "Passive — observation, aucune exploitation" },
+  { value: "standard", label: "Standard — exploitation prouvée par PoC (défaut)" },
+  { value: "agressive", label: "Agressive — post-exploitation et chaînage autorisés" },
+];
+const INTENSITE_COURT: Record<string, string> = {
+  passive: "Passive",
+  standard: "Standard",
+  agressive: "Agressive",
+};
 
 function etat(a: Autorisation): { label: string; tone: string } {
   const j = new Date().toISOString().slice(0, 10);
@@ -98,6 +112,20 @@ export default function AutorisationsPanel() {
           </span>
           <textarea name="perimetre" required rows={3} aria-describedby="perimetre-aide" disabled={busy} className={champ} />
         </label>
+        <label className="md:col-span-2">
+          <span className="mb-1 block text-xs font-medium text-subtle" id="exclusions-aide">
+            Exclusions (hors périmètre) : un hôte par ligne — prioritaires sur le périmètre. Optionnel.
+          </span>
+          <textarea name="exclusions" rows={2} aria-describedby="exclusions-aide" disabled={busy} className={champ} />
+        </label>
+        <label className="md:col-span-2">
+          <span className="mb-1 block text-xs font-medium text-subtle">Intensité maximale autorisée</span>
+          <select name="intensite" defaultValue="standard" disabled={busy} className={champ}>
+            {INTENSITES.map((i) => (
+              <option key={i.value} value={i.value}>{i.label}</option>
+            ))}
+          </select>
+        </label>
         <label>
           <span className="mb-1 block text-xs font-medium text-subtle">Début (inclus)</span>
           <input name="debut" type="date" required disabled={busy} className={champ} />
@@ -135,8 +163,20 @@ export default function AutorisationsPanel() {
                 const e = etat(a);
                 return (
                   <tr key={a.id} className="border-t border-border align-top">
-                    <td className="px-4 py-2 font-medium text-fg">{a.client}</td>
-                    <td className="px-4 py-2 text-muted">{a.perimetre.join(", ")}</td>
+                    <td className="px-4 py-2 font-medium text-fg">
+                      {a.client}
+                      <span className="mt-1 block text-xs font-normal text-subtle">
+                        Intensité {INTENSITE_COURT[a.intensite] ?? a.intensite}
+                      </span>
+                    </td>
+                    <td className="px-4 py-2 text-muted">
+                      {a.perimetre.join(", ")}
+                      {a.exclusions?.length > 0 && (
+                        <span className="mt-1 block text-xs text-warn">
+                          Hors périmètre : {a.exclusions.join(", ")}
+                        </span>
+                      )}
+                    </td>
                     <td className="px-4 py-2 text-muted">
                       {formatDate(a.debut)} → {formatDate(a.fin)}
                     </td>

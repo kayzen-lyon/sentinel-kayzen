@@ -14,6 +14,13 @@ const OSS = [
   "Templates de vulnérabilités maintenus par la communauté",
 ];
 
+const DECEPTICON = [
+  "Agent Red Team autonome multi-agents (kill-chain complète)",
+  "Spécialistes à la demande : Active Directory, Cloud, reversing",
+  "Exécuté en bac à sable Docker isolé dans le runner éphémère",
+  "Post-exploitation et chaînage d'attaques prouvés",
+];
+
 export default function Engines() {
   return (
     <section className="border-t border-border py-24">
@@ -24,16 +31,16 @@ export default function Engines() {
             className="mt-4 font-heading font-bold text-fg"
             data-size="4xl"
           >
-            Deux moteurs, un même pipeline
+            Trois moteurs, un même pipeline
           </h2>
           <p className="mt-4 text-lg text-muted">
-            Choisissez l'IA offensive de Strix ou la rigueur déterministe de
-            l'open source. Les deux remontent leurs findings dans la même console,
-            avec le même format d'export.
+            L'IA offensive de Strix, l'agent Red Team autonome Decepticon ou la rigueur
+            déterministe de l'open source. Les trois remontent leurs findings dans la même
+            console, avec le même format d'export.
           </p>
         </div>
 
-        <div className="mt-14 grid gap-6 lg:grid-cols-2">
+        <div className="mt-14 grid gap-6 lg:grid-cols-3">
           <article className="card relative overflow-hidden p-8">
             <div className="flex items-center gap-3">
               <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-brand/12 text-brand">
@@ -75,6 +82,27 @@ export default function Engines() {
               ))}
             </ul>
           </article>
+
+          <article className="card relative overflow-hidden p-8">
+            <div className="flex items-center gap-3">
+              <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-risk/12 text-risk">
+                <IconTarget />
+              </span>
+              <span className="eyebrow !text-risk">Moteur Decepticon — Red Team</span>
+            </div>
+            <h3 className="mt-4 font-heading text-2xl font-semibold text-fg">
+              L'agent Red Team autonome
+            </h3>
+            <p className="mt-3 text-muted">
+              Un agent multi-agents qui déroule la kill-chain complète dans un bac à sable
+              Docker isolé : reconnaissance, exploitation, post-exploitation et chaînage.
+            </p>
+            <ul className="mt-6 space-y-3">
+              {DECEPTICON.map((i) => (
+                <Item key={i} accent="risk">{i}</Item>
+              ))}
+            </ul>
+          </article>
         </div>
 
         <div className="mt-10 text-center">
@@ -92,7 +120,7 @@ function Item({
   accent,
 }: {
   children: React.ReactNode;
-  accent: "brand" | "safe";
+  accent: "brand" | "safe" | "risk";
 }) {
   return (
     <li className="flex items-start gap-3">
@@ -121,6 +149,14 @@ function IconCube() {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z" /><path d="M3 7l9 5 9-5M12 12v10" />
+    </svg>
+  );
+}
+
+function IconTarget() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" />
     </svg>
   );
 }

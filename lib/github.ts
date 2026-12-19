@@ -16,20 +16,35 @@ export const githubConfigured = Boolean(
   process.env.GITHUB_DISPATCH_TOKEN && process.env.GITHUB_RUNNER_REPO
 );
 
-/** Moteur d'exécution : Strix (agents IA) ou la suite OSS déterministe (Nuclei + testssl.sh). */
-export type ScanEngine = "strix" | "oss";
+/**
+ * Moteur d'exécution :
+ *  - `strix` : agents IA offensifs (moteur historique) ;
+ *  - `decepticon` : agent Red Team autonome multi-agents (Decepticon, Apache-2.0),
+ *    exécuté en Docker Compose dans le runner GitHub Actions — jamais en serverless ;
+ *  - `oss` : suite open source déterministe (Nuclei + testssl.sh), sans IA.
+ */
+export type ScanEngine = "strix" | "oss" | "decepticon";
+
+/** Moteurs à base d'IA : playbooks et ciblage de surface s'y appliquent, budget LLM borné. */
+export function estMoteurIa(engine: ScanEngine): boolean {
+  return engine === "strix" || engine === "decepticon";
+}
 
 /**
- * Moteur IA (Strix) : fermé sauf MOTEUR_IA=1. Le niveau gratuit de Gemini réutilise les contenus
- * envoyés ; le moteur open source, sans clé ni IA, est donc celui de tous les pentests clients.
+ * Moteurs IA (Strix, Decepticon) : fermés sauf MOTEUR_IA=1. Le niveau gratuit de Gemini réutilise
+ * les contenus envoyés ; le moteur open source, sans clé ni IA, reste celui de tous les pentests
+ * clients par défaut.
  */
 export function moteurIaActif(): boolean {
   return process.env.MOTEUR_IA === "1";
 }
 
-/** Moteur à utiliser : Strix seulement s'il est demandé ET actif. */
+/** Moteur à utiliser : un moteur IA (Strix/Decepticon) seulement s'il est demandé ET actif. */
 export function choisirMoteur(demande: unknown): ScanEngine {
-  return demande === "strix" && moteurIaActif() ? "strix" : "oss";
+  if (!moteurIaActif()) return "oss";
+  if (demande === "strix") return "strix";
+  if (demande === "decepticon") return "decepticon";
+  return "oss";
 }
 
 export type DispatchPayload = {
@@ -43,7 +58,9 @@ export type DispatchPayload = {
 
 /** event_type de repository_dispatch écouté par le workflow de chaque moteur. */
 export function engineEventType(engine: ScanEngine | undefined): string {
-  return engine === "oss" ? "oss-scan" : "strix-scan";
+  if (engine === "oss") return "oss-scan";
+  if (engine === "decepticon") return "decepticon-scan";
+  return "strix-scan";
 }
 
 export async function dispatchWorkerRun(payload: DispatchPayload): Promise<void> {

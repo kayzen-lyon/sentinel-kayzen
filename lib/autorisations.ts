@@ -11,10 +11,23 @@ import { ensureSchema, query } from "./db";
  * en plus : l'une ne remplace pas l'autre.
  */
 
+/** Intensité de l'engagement (règles d'engagement, reprises de la kill-chain Decepticon). */
+export type Intensite = "passive" | "standard" | "agressive";
+export const INTENSITES: Intensite[] = ["passive", "standard", "agressive"];
+export const INTENSITE_LABEL: Record<Intensite, string> = {
+  passive: "Passive — observation, aucune exploitation",
+  standard: "Standard — exploitation prouvée par PoC (défaut)",
+  agressive: "Agressive — post-exploitation et chaînage autorisés",
+};
+
 export type Autorisation = {
   id: string;
   client: string;
   perimetre: string[];
+  /** Hôtes explicitement hors périmètre (scope-out) : prioritaires sur le périmètre. */
+  exclusions: string[];
+  /** Intensité maximale autorisée pour l'engagement. */
+  intensite: Intensite;
   debut: string; // AAAA-MM-JJ, inclus
   fin: string; // AAAA-MM-JJ, inclus
   document_nom: string;
@@ -46,7 +59,7 @@ export function normaliserHote(entree: string): string | null {
   return hoteValide(h) ? h : null;
 }
 
-/** Un hôte est-il dans le périmètre ? « *.exemple.fr » couvre les sous-domaines, pas l'apex. */
+/** Un hôte est-il dans une liste d'hôtes ? « *.exemple.fr » couvre les sous-domaines, pas l'apex. */
 export function perimetreCouvre(perimetre: string[], hote: string): boolean {
   const h = hote.toLowerCase().replace(/\.$/, "");
   return perimetre.some((p) => {
@@ -61,13 +74,18 @@ export function jour(d: Date): string {
   return d.toISOString().slice(0, 10);
 }
 
-/** L'autorisation couvre-t-elle cet hôte à cette date ? (fonction pure) */
+/**
+ * L'autorisation couvre-t-elle cet hôte à cette date ? (fonction pure)
+ * Un hôte figurant dans les exclusions (scope-out) n'est jamais couvert, même s'il
+ * appartient au périmètre.
+ */
 export function autorisationCouvre(
-  a: Pick<Autorisation, "perimetre" | "debut" | "fin" | "revoked_at">,
+  a: Pick<Autorisation, "perimetre" | "debut" | "fin" | "revoked_at"> & { exclusions?: string[] },
   hote: string,
   quand: Date
 ): boolean {
   if (a.revoked_at) return false;
+  if (perimetreCouvre(a.exclusions ?? [], hote)) return false;
   const j = jour(quand);
   return a.debut <= j && j <= a.fin && perimetreCouvre(a.perimetre, hote);
 }
@@ -76,6 +94,8 @@ export function autorisationCouvre(
 export function validerAutorisation(input: {
   client: string;
   perimetre: string[];
+  exclusions?: string[];
+  intensite?: string;
   debut: string;
   fin: string;
   documentType: string;
@@ -84,6 +104,8 @@ export function validerAutorisation(input: {
   const err: string[] = [];
   if (!input.client.trim()) err.push("Indiquez le client qui autorise le test.");
   if (!input.perimetre.length) err.push("Indiquez au moins un hôte dans le périmètre.");
+  if (input.intensite !== undefined && !INTENSITES.includes(input.intensite as Intensite))
+    err.push("Intensité invalide (passive, standard ou agressive).");
   const date = /^\d{4}-\d{2}-\d{2}$/;
   if (!date.test(input.debut) || !date.test(input.fin)) err.push("Dates de début et de fin requises (AAAA-MM-JJ).");
   else if (input.debut > input.fin) err.push("La date de fin précède la date de début.");
@@ -96,7 +118,8 @@ export function validerAutorisation(input: {
 export async function listAutorisations(orgId: string): Promise<Autorisation[]> {
   await ensureSchema();
   return query<Autorisation>(
-    `SELECT id, client, perimetre, to_char(debut,'YYYY-MM-DD') AS debut, to_char(fin,'YYYY-MM-DD') AS fin,
+    `SELECT id, client, perimetre, exclusions, intensite,
+            to_char(debut,'YYYY-MM-DD') AS debut, to_char(fin,'YYYY-MM-DD') AS fin,
             document_nom, document_sha256, revoked_at, created_at
        FROM autorisations_test WHERE org_id = $1 ORDER BY created_at DESC`,
     [orgId]
@@ -106,14 +129,25 @@ export async function listAutorisations(orgId: string): Promise<Autorisation[]> 
 export async function creerAutorisation(
   orgId: string,
   userId: string,
-  a: { client: string; perimetre: string[]; debut: string; fin: string; documentNom: string; documentType: string; document: Buffer }
+  a: {
+    client: string;
+    perimetre: string[];
+    exclusions?: string[];
+    intensite?: Intensite;
+    debut: string;
+    fin: string;
+    documentNom: string;
+    documentType: string;
+    document: Buffer;
+  }
 ): Promise<string> {
   await ensureSchema();
   const sha = createHash("sha256").update(a.document).digest("hex");
   const rows = await query<{ id: string }>(
-    `INSERT INTO autorisations_test (org_id, client, perimetre, debut, fin, document_nom, document_type, document_sha256, document, created_by)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id`,
-    [orgId, a.client.trim(), a.perimetre, a.debut, a.fin, a.documentNom, a.documentType, sha, a.document, userId]
+    `INSERT INTO autorisations_test
+       (org_id, client, perimetre, exclusions, intensite, debut, fin, document_nom, document_type, document_sha256, document, created_by)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id`,
+    [orgId, a.client.trim(), a.perimetre, a.exclusions ?? [], a.intensite ?? "standard", a.debut, a.fin, a.documentNom, a.documentType, sha, a.document, userId]
   );
   return rows[0].id;
 }

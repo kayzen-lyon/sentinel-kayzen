@@ -402,4 +402,25 @@ export const MIGRATIONS: Migration[] = [
     ALTER TABLE gh_installations ADD COLUMN IF NOT EXISTS confirme_le timestamptz;
   `,
   },
+  {
+    id: "012_roe_exclusions_intensite",
+    sql: `
+    -- Règles d'engagement (RoE) : complète l'autorisation écrite de deux notions reprises
+    -- de la kill-chain Decepticon — les exclusions (scope-out) et l'intensité maximale.
+    -- Un hôte exclu n'est jamais couvert, même s'il appartient au périmètre (lib/autorisations.ts).
+    ALTER TABLE autorisations_test ADD COLUMN IF NOT EXISTS exclusions text[] NOT NULL DEFAULT '{}';
+    ALTER TABLE autorisations_test ADD COLUMN IF NOT EXISTS intensite text NOT NULL DEFAULT 'standard'
+      CHECK (intensite IN ('passive','standard','agressive'));
+  `,
+  },
+  {
+    id: "013_moteur_decepticon",
+    sql: `
+    -- Troisième moteur : Decepticon (agent Red Team autonome, Apache-2.0), exécuté dans le
+    -- worker GitHub Actions comme Strix. On étend la contrainte posée en 011 (strix/oss).
+    ALTER TABLE jobs DROP CONSTRAINT IF EXISTS jobs_engine_check;
+    ALTER TABLE jobs ADD CONSTRAINT jobs_engine_check
+      CHECK (engine IN ('strix','oss','decepticon'));
+  `,
+  },
 ];
