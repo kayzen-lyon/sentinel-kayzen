@@ -1,17 +1,11 @@
-/* eslint-disable @next/next/no-img-element -- petit logo local ; next/image impose un style en ligne que la CSP interdit */
 import Link from "next/link";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export default function NotFound() {
   return (
     <main className="grid min-h-screen place-items-center px-6 text-center">
       <div>
-        <img
-          src="/logo-mark.png" decoding="async"
-          alt=""
-          width={72}
-          height={72}
-          className="mx-auto w-[72px] opacity-60"
-        />
+        <BrandLogo width={72} height={72} className="mx-auto w-[72px] opacity-60" />
         <p className="mt-6 font-heading text-6xl font-bold text-fg">404</p>
         <h1 className="mt-2 font-heading text-xl font-semibold text-fg">
           Page introuvable

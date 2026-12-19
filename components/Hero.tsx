@@ -4,6 +4,7 @@
    (SEO + pas de fonction serveur→client), et le bandeau de chiffres factuels
    (lib/accueil.ts) est conservé sous le hero. */
 import InkOrbitHero from "@/components/InkOrbitHero";
+import { BrandLogo } from "@/components/BrandLogo";
 import { CONFIANCE, H1_ACCUEIL } from "@/lib/accueil";
 import { COMPANY } from "@/lib/company";
 
@@ -15,7 +16,7 @@ export default function Hero() {
         eyebrow={
           <>
             {/* blason de la marque (knockout transparent, servi par Next) */}
-            <img src="/logo-mark.png" width={28} height={28} alt="" aria-hidden="true" />
+            <BrandLogo width={28} height={28} />
             Cybersécurité offensive · Groupe Kayzen
           </>
         }

@@ -28,7 +28,7 @@ export default function Page() {
         <li>Locaux : 6, rue de Bourgogne, 69009 Lyon, France</li>
         <li>SIREN : 493 857 262 — SIRET (siège) : 493 857 262 00098</li>
         <li>Code APE : 62.01Z (programmation informatique)</li>
-        <li>TVA non applicable, art. L. 233-3 du CIBS</li>
+        <li>TVA non applicable, art. 293 B du CGI</li>
         <li>Directeur de la publication : Tarek BELHADJ</li>
         <li>
           Téléphone : <a href="tel:+33487776861">+33 (0)4 87 77 68 61</a> — E-mail :{" "}

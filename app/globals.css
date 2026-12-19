@@ -1438,7 +1438,23 @@ body:has(.site-topbanner) { padding-top: var(--topbanner-h); }
 @media (prefers-reduced-motion:reduce){.ios-canvas{animation:none}}
 
 /* --- Retunage charte + emplacements ajoutes -------------------------------- */
-.ih-root{--ih-inv:#b7481f;--ih-inv-ink:#ffffff}
+/* Polices de la charte Kayzen (Outfit titres / Jakarta corps) ; sans ce mapping
+   le H1 (LCP) retombait sur Georgia/Times. Couleurs calées sur les tokens du
+   site, valeurs claires explicites (le mode sombre du hero est un lot à part). */
+.ih-root{
+  --ih-sans:var(--font-body),system-ui,sans-serif;
+  --ih-serif:var(--font-heading),system-ui,sans-serif;
+  --ih-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --ih-page:#ffffff;--ih-hatch:rgba(31,41,55,.04);--ih-paper:#ffffff;
+  --ih-card:#f2f5f7;--ih-raise:#ffffff;
+  --ih-ink:#1f2937;--ih-soft:#1f2937;--ih-muted:#586474;--ih-faint:#657386;
+  --ih-line:#e0e5eb;--ih-line-strong:#7d8ca1;--ih-bracket:#c3ccd6;--ih-band:#f2f5f7;
+  --ih-inv:#b7481f;--ih-inv-ink:#ffffff;
+}
+/* Boutons calés sur les pilules .btn du site (rayon plein, pas de double anneau). */
+.ih-btn{border-radius:9999px}
+.ih-btn-dark{box-shadow:0 1px 2px rgba(0,0,0,.08),0 8px 20px -10px rgba(183,72,31,.5)}
+.ih-btn-dark:hover{box-shadow:0 2px 4px rgba(0,0,0,.1),0 12px 26px -10px rgba(183,72,31,.6);transform:translateY(-1px)}
 .ih-h1-acc{color:#b7481f}
 .ih-h1-top,.ih-word{animation:none}
 .ih-eyebrow{display:flex;align-items:center;gap:10px;margin-bottom:18px;font-size:12.5px;font-weight:600;letter-spacing:.02em;color:var(--ih-muted)}

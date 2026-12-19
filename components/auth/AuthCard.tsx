@@ -1,7 +1,7 @@
 "use client";
-/* eslint-disable @next/next/no-img-element -- petit logo local ; next/image impose un style en ligne que la CSP interdit */
 
 import Link from "next/link";
+import { BrandLogo } from "@/components/BrandLogo";
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { safeInternalPath } from "@/lib/redirect";
@@ -49,13 +49,7 @@ export default function AuthCard({ mode }: { mode: "login" | "signup" }) {
   return (
     <div className="w-full max-w-md">
       <Link href="/" className="mb-8 flex items-center justify-center gap-2.5">
-        <img
-          src="/logo-mark.png" decoding="async"
-          alt="Sentinel by Kayzen"
-          width={44}
-          height={44}
-          className="w-11"
-        />
+        <BrandLogo alt="Sentinel by Kayzen" width={44} height={44} className="w-11" />
         <span className="flex flex-col leading-none">
           <span className="font-heading text-xl font-bold text-heading">Sentinel</span>
           <span className="text-[0.6rem] font-semibold uppercase tracking-[0.22em] text-subtle">
