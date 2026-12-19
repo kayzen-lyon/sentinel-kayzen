@@ -1,45 +1,83 @@
-/* Premier écran : hero « Ink Orbit » (composant 21st #36109) porté à la charte
-   Sentinel et rendu CSP-propre (styles dans globals.css, cf. InkOrbitHero.tsx).
-   Le blason de la marque est intégré dans l'eyebrow, les CTA sont de vrais liens
-   (SEO + pas de fonction serveur→client), et le bandeau de chiffres factuels
-   (lib/accueil.ts) est conservé sous le hero. */
-import InkOrbitHero from "@/components/InkOrbitHero";
+/* Premier écran — hero façon Nexus (groupe KAYZEN) : bande navy (.band-dark),
+   badge, H1 Outfit 800 blanc + accent orange, formulaire de scan, puces de
+   réassurance, et un mot décoratif en poussière (HeroDust). Les couleurs viennent
+   des tokens remappés par .band-dark ; styles dans globals.css (.hero-*). */
 import { BrandLogo } from "@/components/BrandLogo";
+import HeroDust from "@/components/HeroDust";
 import { CONFIANCE, H1_ACCUEIL } from "@/lib/accueil";
-import { COMPANY } from "@/lib/company";
 
 export default function Hero() {
   return (
-    <section id="contenu">
-      <InkOrbitHero
-        theme="light"
-        eyebrow={
-          <>
-            {/* blason de la marque (knockout transparent, servi par Next) */}
-            <BrandLogo width={28} height={28} />
-            Cybersécurité offensive · Groupe Kayzen
-          </>
-        }
-        titleTop={H1_ACCUEIL.debut}
-        /* une seule entrée : la ligne serif ne défile pas, le H1 reste stable (SEO + LCP) */
-        titleAccent={[H1_ACCUEIL.fin]}
-        description="Sentinel déploie des agents autonomes qui exécutent réellement votre application, exploitent les vulnérabilités et les prouvent par des PoC concrets, relus avant de vous être remontés. Uniquement sur les domaines que vous nous autorisez par écrit à tester."
-        primaryCta="Scanner mon site gratuitement"
-        primaryHref="/signup"
-        secondaryCta="Réserver un échange de 30 min"
-        secondaryHref={COMPANY.bookingUrl}
-        /* pas de faux compteur de clients : on masque la ligne « preuve » */
-        proof={null}
-        /* pas de boîte de démo fabriquée */
-        demoSteps={[]}
-        sculptureSeed={7}
-        sculptureInk="#1f3b61"
-        sculptureLabel="SENTINEL · 3D"
-        sculptureHint="Glissez pour tourner · Cliquez pour reforger"
-      />
+    <section id="contenu" className="band-dark hero-band">
+      <HeroDust />
 
-      <div className="container-x">
-        <dl className="band-dark apv-stats grid grid-cols-2 gap-6 px-6 py-8 md:grid-cols-4 md:px-10">
+      <div className="container-x relative z-[1]">
+        <div className="hero-inner">
+          <p className="hero-badge">
+            <BrandLogo width={20} height={20} fetchPriority="high" />
+            Cybersécurité offensive · Groupe KAYZEN
+          </p>
+
+          <h1 className="hero-h1" data-size="hero">
+            {H1_ACCUEIL.debut} <span className="hero-accent">{H1_ACCUEIL.fin}</span>
+          </h1>
+
+          <p className="hero-lede">
+            Sentinel déploie des agents autonomes qui exécutent réellement votre
+            application, exploitent les vulnérabilités et les prouvent par des PoC
+            concrets, relus avant de vous être remontés. Uniquement sur les domaines
+            que vous nous autorisez par écrit à tester.
+          </p>
+
+          <form action="/signup" method="get" className="hero-form" aria-label="Scanner un site gratuitement">
+            <span className="hero-field">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M3 12h18M12 3c2.5 2.7 2.5 15.3 0 18M12 3c-2.5 2.7-2.5 15.3 0 18" />
+              </svg>
+              <input
+                type="url"
+                name="url"
+                inputMode="url"
+                autoComplete="url"
+                placeholder="https://www.monsite.fr"
+                aria-label="URL du site à scanner"
+                className="input hero-input"
+              />
+            </span>
+            <button type="submit" className="btn btn-primary btn-lg hero-submit">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="18" height="18" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+              Scanner mon site gratuitement
+            </button>
+          </form>
+
+          <ul className="hero-reassure">
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d="m5 13 4 4L19 7" />
+              </svg>
+              Scan passif gratuit, sans carte bancaire
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d="M12 3 4 6v5c0 5 3.4 8.3 8 10 4.6-1.7 8-5 8-10V6l-8-3Z" />
+              </svg>
+              Uniquement les domaines que vous autorisez par écrit
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d="M14 3v4a1 1 0 0 0 1 1h4" />
+                <path d="M5 3h9l5 5v13H5z" />
+              </svg>
+              Rapport PDF, PoC et plan de remédiation
+            </li>
+          </ul>
+        </div>
+
+        <dl className="hero-stats grid grid-cols-2 gap-6 py-8 md:grid-cols-4">
           {CONFIANCE.map(({ valeur: n, libelle: l }) => (
             <div key={l} className="text-center">
               <dt className="font-heading text-3xl font-extrabold text-gold md:text-4xl">{n}</dt>

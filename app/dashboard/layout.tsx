@@ -14,21 +14,20 @@ export default async function DashboardLayout({ children }: { children: React.Re
   // Sans session, chaque page redirige elle-même vers /login : pas de coque à afficher.
   if (!session) return <>{children}</>;
 
-  // Bandeau de confirmation d'e-mail : seulement si l'envoi est activé (sinon rien à confirmer).
-  const unverified =
+  // Les deux lectures DB ne dépendent que de la session : on les lance en parallèle
+  // (bandeau de confirmation d'e-mail + libellé du plan) au lieu de les enchaîner.
+  const [unverified, planLabel] = await Promise.all([
+    // Bandeau : seulement si l'envoi d'e-mails est activé (sinon rien à confirmer).
     dbConfigured && emailConfigured
-      ? !(await isEmailVerified(session.id).catch(() => true))
-      : false;
-
-  let planLabel: string | null = null;
-  if (dbConfigured) {
-    try {
-      const { orgId } = await getActiveOrg(session);
-      planLabel = PLANS[(await getOrgPlan(orgId)).plan].label;
-    } catch {
-      planLabel = null;
-    }
-  }
+      ? isEmailVerified(session.id).then((v) => !v, () => false)
+      : Promise.resolve(false),
+    dbConfigured
+      ? getActiveOrg(session)
+          .then(({ orgId }) => getOrgPlan(orgId))
+          .then((p) => PLANS[p.plan].label as string | null)
+          .catch(() => null)
+      : Promise.resolve<string | null>(null),
+  ]);
 
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (

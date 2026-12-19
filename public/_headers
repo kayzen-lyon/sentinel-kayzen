@@ -1,0 +1,15 @@
+# Cache des assets statiques servis par Cloudflare Workers Assets (cible prod).
+# Noms non hashés (logo, favicons, OG) : une semaine + revalidation en arrière-plan,
+# assez long pour le cache CDN/navigateur, assez court pour qu'un remplacement se
+# propage vite. Les bundles /_next/static/* sont déjà immutables (gérés par Next).
+# (Vercel ignore ce fichier ; il ne sert que la preview, sans impact.)
+/*.webp
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/*.png
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/*.svg
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/*.ico
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/*.woff2
+  Cache-Control: public, max-age=31536000, immutable

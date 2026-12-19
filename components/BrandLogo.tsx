@@ -7,15 +7,17 @@ type BrandLogoProps = Omit<ComponentPropsWithoutRef<"img">, "src"> & {
 };
 
 /**
- * Logo Sentinel (marque seule). Source unique pour les ~8 usages du fichier
- * public/logo-mark.png. Décoratif par défaut (alt="" + aria-hidden) ; passer
+ * Logo Sentinel (marque seule). Source unique des ~8 usages d'affichage : sert
+ * le WebP léger (public/logo-mark.webp) ; le PNG public/logo-mark.png reste la
+ * source des données structurées JSON-LD/OG. Décoratif par défaut (alt="" +
+ * aria-hidden) ; passer
  * `alt` le rend informatif. Les attributs img (className, loading,
  * fetchPriority, width, height…) sont transmis tels quels.
  */
 export function BrandLogo({ size = 44, alt = "", width, height, ...rest }: BrandLogoProps) {
   return (
     <img
-      src="/logo-mark.png"
+      src="/logo-mark.webp"
       width={width ?? size}
       height={height ?? size}
       alt={alt}
