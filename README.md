@@ -1,7 +1,18 @@
-# Sentinel by Kayzen
+<h1 align="center">Sentinel by KAYZEN</h1>
 
-[![CI](https://github.com/skyymar69-rgb/sentinel-kayzen/actions/workflows/ci.yml/badge.svg)](https://github.com/skyymar69-rgb/sentinel-kayzen/actions/workflows/ci.yml)
-[![Licence: FSL-1.1-MIT](https://img.shields.io/badge/licence-FSL--1.1--MIT-blue.svg)](LICENSE)
+<p align="center"><b>Pentest IA : des agents autonomes testent votre application, exploitent les vulnérabilités et les prouvent par des PoC, uniquement sur les domaines que vous autorisez par écrit. Scan passif gratuit.</b></p>
+
+<p align="center">
+  <a href="https://sentinel.kayzen-lyon.com"><img src="https://img.shields.io/badge/Site-sentinel.kayzen--lyon.com-B7481F" alt="Site : sentinel.kayzen-lyon.com"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/Licence-FSL--1.1--MIT-1F3B61" alt="Licence : FSL-1.1-MIT"></a>
+  <a href="https://sentinel.kayzen-lyon.com"><img src="https://img.shields.io/badge/Plateformes-Web-0BBE6D" alt="Plateformes : Web"></a>
+  <a href="https://github.com/kayzen-lyon/sentinel-kayzen/actions/workflows/ci.yml"><img src="https://github.com/kayzen-lyon/sentinel-kayzen/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+</p>
+
+<p align="center">
+  <a href="https://sentinel.kayzen-lyon.com"><img src="docs/captures/apercu-site.png" alt="Capture d'écran du site Sentinel by KAYZEN" width="860"></a>
+</p>
+
 [![Sécurité : divulgation coordonnée](https://img.shields.io/badge/sécurité-SECURITY.md-brightgreen.svg)](SECURITY.md)
 
 
@@ -133,3 +144,13 @@ Contribuer : [`CONTRIBUTING.md`](CONTRIBUTING.md) · Sécurité : [`SECURITY.md`
 ## Licence
 
 [FSL-1.1-MIT](LICENSE) © 2026 Tarek BELHADJ (Kayzen Web). Composants tiers adaptés : voir [NOTICE](NOTICE).
+
+---
+
+<!-- kayzen-ecosysteme -->
+## Écosystème KAYZEN
+
+Ce projet fait partie des outils publiés par [KAYZEN](https://www.kayzen-lyon.com), agence web et studio produit à Lyon (Tarek Belhadj).
+Autres outils : [Kleaner](https://kleaner.kayzen-lyon.com) (nettoyeur PC) · [KAYZEN Flux](https://flux.kayzen-lyon.com) (vidéos et musiques) · [DocuSûr](https://docusur.kayzen-lyon.com) (PDF locaux) · [Kreate](https://kreate.kayzen-lyon.com) (DESIGN.md) · [Konsent](https://konsent.kayzen-lyon.com) (audit RGPD) · [Kloud](https://kloud.kayzen-lyon.com) (Telegram en lecteur) · [Sillage](https://sillage.kayzen-lyon.com) (audience sans cookie) · [Nexus](https://nexus.kayzen-lyon.com) (SEO et IA) · [Sentinel](https://sentinel.kayzen-lyon.com) (pentest IA) · [Omnillink](https://omnillink.kayzen-lyon.com) (API de liens) · [Kosmos](https://kosmos.kayzen-lyon.com) (astronomie).
+
+Un site, une application ou un outil sur mesure ? [Parlons-en](https://www.kayzen-lyon.com/contact) · contact@kayzen-lyon.fr
