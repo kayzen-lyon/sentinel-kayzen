@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { dbConfigured } from "@/lib/db";
-import { getUserById, markEmailVerified, updatePassword } from "@/lib/users";
+import { getUserById, markEmailVerified, updatePassword, bumpSessionEpoch } from "@/lib/users";
 import { hashPassword, validatePassword } from "@/lib/password";
 import { checkRateLimit, clientIp } from "@/lib/ratelimit";
 import { consumeAuthToken } from "@/lib/authtokens";
@@ -31,6 +31,9 @@ export async function POST(req: Request) {
     );
 
   await updatePassword(userId, await hashPassword(body.password!));
+  // Un reset est la remédiation après compromission : on révoque toutes les sessions
+  // ouvertes (epoch incrémenté) pour verrouiller un éventuel voleur de token (CWE-613).
+  await bumpSessionEpoch(userId);
   // Recevoir le lien prouve l'accès à la boîte mail.
   await markEmailVerified(userId);
 

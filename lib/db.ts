@@ -23,14 +23,19 @@ export function getPool(): Pool {
       connectionString,
       // 3 par défaut (serverless) ; réglable, ex. PG_POOL_MAX=1 pour une base de test mono-connexion.
       max: Number(process.env.PG_POOL_MAX) || 3,
-      // TLS vérifié dès que le certificat CA du fournisseur est fourni
-      // (DATABASE_CA_CERT, contenu PEM). Sans lui, comportement historique conservé
-      // pour ne pas couper la prod.
+      // TLS vérifié par défaut : Neon / Vercel Postgres / Supabase utilisent des
+      // certificats reconnus par les autorités publiques (racines intégrées à Node),
+      // donc aucune CA manuelle n'est requise. DATABASE_CA_CERT ne sert qu'aux
+      // fournisseurs à CA privée. La vérification ne peut être désactivée qu'en
+      // l'activant explicitement (DATABASE_INSECURE_TLS=true) — jamais par défaut,
+      // sans quoi un MITM pourrait déchiffrer tout le trafic base (CWE-295).
       ssl: connectionString.includes("localhost")
         ? undefined
         : process.env.DATABASE_CA_CERT
           ? { ca: process.env.DATABASE_CA_CERT, rejectUnauthorized: true }
-          : { rejectUnauthorized: false },
+          : process.env.DATABASE_INSECURE_TLS === "true"
+            ? { rejectUnauthorized: false }
+            : { rejectUnauthorized: true },
     });
   }
   return pool;

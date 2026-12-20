@@ -423,4 +423,13 @@ export const MIGRATIONS: Migration[] = [
       CHECK (engine IN ('strix','oss','decepticon'));
   `,
   },
+  {
+    id: "014_session_epoch",
+    sql: `
+    -- Révocation de session : l'epoch est embarqué dans le JWT et comparé à chaque
+    -- vérification serveur (lib/auth.ts). Un changement/reset de mot de passe l'incrémente,
+    -- ce qui invalide immédiatement les sessions ouvertes avec l'ancien epoch (CWE-613).
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS session_epoch integer NOT NULL DEFAULT 0;
+  `,
+  },
 ];

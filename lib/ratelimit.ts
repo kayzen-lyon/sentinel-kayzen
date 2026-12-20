@@ -41,9 +41,20 @@ export async function checkRateLimit(
   }
 }
 
-/** Extrait une IP client raisonnable derrière le proxy Vercel. */
+/**
+ * IP client pour les limites de débit (sécurité). On se fie à `x-real-ip`, posé par le
+ * proxy Vercel (vraie IP, non falsifiable par le client), PAS à l'entrée de gauche de
+ * X-Forwarded-For, que le client peut écrire pour se forger une IP et contourner les
+ * limites pré-auth (CWE-807). Hors Vercel, on retient la dernière entrée du XFF
+ * (ajoutée par le proxy de confiance le plus proche), jamais la première.
+ */
 export function clientIp(req: Request): string {
+  const real = req.headers.get("x-real-ip");
+  if (real && real.trim()) return real.trim();
   const xff = req.headers.get("x-forwarded-for");
-  if (xff) return xff.split(",")[0].trim();
-  return req.headers.get("x-real-ip") || "unknown";
+  if (xff) {
+    const parts = xff.split(",").map((s) => s.trim()).filter(Boolean);
+    if (parts.length) return parts[parts.length - 1];
+  }
+  return "unknown";
 }

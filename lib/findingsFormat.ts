@@ -46,7 +46,11 @@ export function dedupeFindings<T extends NormFinding>(findings: T[]): (T & { occ
 }
 
 function csvCell(v: unknown): string {
-  const s = v == null ? "" : String(v);
+  let s = v == null ? "" : String(v);
+  // Neutralise l'injection de formule (CWE-1236) : une cellule commençant par = + - @
+  // TAB ou CR est interprétée comme formule par Excel/Sheets. On la préfixe d'une
+  // apostrophe (le tableur l'affiche en texte) avant le guillemetage habituel.
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 

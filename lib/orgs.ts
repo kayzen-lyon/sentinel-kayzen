@@ -122,6 +122,13 @@ export async function addMemberByEmail(
     [email.toLowerCase()]
   );
   if (!users[0]) return "Aucun compte Sentinel avec cet e-mail.";
+  // On ne rétrograde pas le propriétaire (même protection que setMemberRole / removeMember) :
+  // sinon un admin pourrait réécrire le rôle de l'owner via le chemin d'upsert.
+  const org = await query<{ owner_id: string }>(
+    `SELECT owner_id FROM organizations WHERE id = $1`,
+    [orgId]
+  );
+  if (org[0]?.owner_id === users[0].id) return "Le propriétaire ne peut pas changer de rôle.";
   await query(
     `INSERT INTO org_members (org_id, user_id, role) VALUES ($1, $2, $3)
      ON CONFLICT (org_id, user_id) DO UPDATE SET role = EXCLUDED.role`,

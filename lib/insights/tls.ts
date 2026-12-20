@@ -50,7 +50,12 @@ type Handshake = {
   authError?: string;
 };
 
-function handshake(host: string, version?: TlsVersion, timeoutMs = 6000): Promise<Handshake> {
+function handshake(
+  host: string,
+  version?: TlsVersion,
+  timeoutMs = 6000,
+  connectHost?: string
+): Promise<Handshake> {
   return new Promise((resolve) => {
     let done = false;
     const finish = (v: Handshake) => {
@@ -62,7 +67,10 @@ function handshake(host: string, version?: TlsVersion, timeoutMs = 6000): Promis
     try {
       const socket = tls.connect(
         {
-          host,
+          // Se connecte à l'adresse déjà validée (connectHost) quand elle est fournie,
+          // sans refaire de résolution DNS (anti-rebinding, CWE-918). Le SNI et la
+          // vérification d'identité restent sur le nom d'hôte.
+          host: connectHost || host,
           port: 443,
           servername: host,
           rejectUnauthorized: false,
@@ -99,9 +107,13 @@ function handshake(host: string, version?: TlsVersion, timeoutMs = 6000): Promis
 /** Analyse TLS complète d'un hôte (HTTPS uniquement). */
 export async function analyzeTls(
   host: string,
-  hstsHeader: string
+  hstsHeader: string,
+  connectIp?: string
 ): Promise<{ insights: TlsInsights; findings: Finding[] }> {
-  const [main, ...probes] = await Promise.all([handshake(host), ...VERSIONS.map((v) => handshake(host, v))]);
+  const [main, ...probes] = await Promise.all([
+    handshake(host, undefined, 6000, connectIp),
+    ...VERSIONS.map((v) => handshake(host, v, 6000, connectIp)),
+  ]);
   const protocols: Partial<Record<TlsVersion, boolean>> = {};
   VERSIONS.forEach((v, i) => (protocols[v] = probes[i].ok));
 

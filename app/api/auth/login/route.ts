@@ -51,11 +51,10 @@ export async function POST(req: Request) {
     if (!user) return invalid;
     if (!(await verifyPassword(password, user.password_hash))) return invalid;
 
-    const token = await createSessionToken({
-      id: user.id,
-      email: user.email,
-      name: user.name,
-    });
+    const token = await createSessionToken(
+      { id: user.id, email: user.email, name: user.name },
+      user.session_epoch
+    );
     const res = NextResponse.json({
       user: { id: user.id, email: user.email, name: user.name },
     });
