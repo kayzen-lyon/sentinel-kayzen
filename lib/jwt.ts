@@ -26,10 +26,12 @@ export type SessionUser = {
   id: string;
   email: string;
   name?: string | null;
+  /** Epoch de session (révocation). Renseigné sur un token vérifié ; comparé à la base. */
+  epoch?: number;
 };
 
-export async function createSessionToken(user: SessionUser): Promise<string> {
-  return new SignJWT({ email: user.email, name: user.name ?? null })
+export async function createSessionToken(user: SessionUser, epoch = 0): Promise<string> {
+  return new SignJWT({ email: user.email, name: user.name ?? null, v: epoch })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(user.id)
     .setIssuedAt()
@@ -47,6 +49,7 @@ export async function verifySessionToken(
       id: payload.sub,
       email: String(payload.email ?? ""),
       name: (payload.name as string | null) ?? null,
+      epoch: typeof payload.v === "number" ? payload.v : 0,
     };
   } catch {
     return null;

@@ -55,11 +55,10 @@ export async function POST(req: Request) {
         { status: 409 }
       );
     const user = await createUser(email, await hashPassword(password), name);
-    const token = await createSessionToken({
-      id: user.id,
-      email: user.email,
-      name: user.name,
-    });
+    const token = await createSessionToken(
+      { id: user.id, email: user.email, name: user.name },
+      user.session_epoch
+    );
     const res = NextResponse.json({
       user: { id: user.id, email: user.email, name: user.name },
     });

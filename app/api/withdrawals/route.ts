@@ -34,6 +34,15 @@ export async function POST(req: Request) {
         { error: "Trop de demandes. Réessayez dans quelques minutes." },
         { status: 429, headers: { "Retry-After": String(rl.retryAfter ?? 60) } }
       );
+    // Plafond global quotidien : l'endpoint est public (formulaire légal de rétractation,
+    // sans compte possible). Ce plafond empêche qu'un abus épuise le quota e-mail partagé
+    // (Resend) et prive tous les utilisateurs des mails de reset / vérification / invitation.
+    const glob = await checkRateLimit("withdrawal:global", 50, 86400);
+    if (!glob.allowed)
+      return NextResponse.json(
+        { error: "Service temporairement indisponible. Réessayez plus tard ou écrivez à contact@kayzen-lyon.fr." },
+        { status: 429, headers: { "Retry-After": String(glob.retryAfter ?? 3600) } }
+      );
   } catch {
     /* base indisponible : l'insertion ci-dessous échouera proprement */
   }

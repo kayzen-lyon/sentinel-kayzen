@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
-import { getSession } from "@/lib/auth";
+import {
+  getSession,
+  createSessionToken,
+  SESSION_COOKIE,
+  sessionCookieOptions,
+} from "@/lib/auth";
 import { dbConfigured } from "@/lib/db";
-import { getUserById, updatePassword } from "@/lib/users";
+import { getUserById, updatePassword, bumpSessionEpoch } from "@/lib/users";
 import { hashPassword, verifyPassword, validatePassword } from "@/lib/password";
 import { checkRateLimit } from "@/lib/ratelimit";
 
@@ -40,5 +45,14 @@ export async function POST(req: Request) {
     );
 
   await updatePassword(session.id, await hashPassword(body.newPassword!));
-  return NextResponse.json({ ok: true });
+  // Révoque les autres sessions (incrémente l'epoch) et réémet la session courante,
+  // pour ne pas déconnecter l'utilisateur qui vient de changer son mot de passe.
+  const epoch = await bumpSessionEpoch(session.id);
+  const res = NextResponse.json({ ok: true });
+  res.cookies.set(
+    SESSION_COOKIE,
+    await createSessionToken({ id: user.id, email: user.email, name: user.name }, epoch),
+    sessionCookieOptions()
+  );
+  return res;
 }

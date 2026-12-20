@@ -57,7 +57,7 @@ export async function mesurer(hote: string): Promise<Instantane> {
 
   const [p, t, d, subs] = await Promise.all([
     avant(ports(ips[0]), 15000),
-    avant(analyzeTls(hote, page?.headers.get("strict-transport-security") || ""), 15000),
+    avant(analyzeTls(hote, page?.headers.get("strict-transport-security") || "", ips[0]), 15000),
     avant(analyzeDns(hote, apex), 15000),
     avant(enumerateSubdomains(apex), 25000),
   ]);
