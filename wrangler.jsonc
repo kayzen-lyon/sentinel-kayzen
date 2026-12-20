@@ -7,6 +7,10 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "sentinel-kayzen",
   "main": ".open-next/worker.js",
+  // N'expose pas le Worker sur *.workers.dev ni sur les URL de preview : seules les
+  // règles edge du domaine custom s'y appliqueraient sinon (contournement — CWE-284).
+  "workers_dev": false,
+  "preview_urls": false,
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },

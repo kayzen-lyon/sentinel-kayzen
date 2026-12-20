@@ -91,6 +91,13 @@ async function callTool(
     case "passive_scan": {
       const check = await validateTargetUrl(String(args.url || ""));
       if (!check.ok) return { ...text(`Erreur : ${check.reason}`), isError: true };
+      // Limite de débit (comme launch_pentest) : runScan n'est pas gratuit (requêtes réseau).
+      const rl = await checkRateLimit(`scan:${userId}`, 20, 3600);
+      if (!rl.allowed)
+        return {
+          ...text(`Limite de scans atteinte. Réessayez dans ${rl.retryAfter ?? 60}s.`),
+          isError: true,
+        };
       // Clé API = utilisateur, sans sélecteur : on travaille dans son espace personnel.
       const personalOrg = await ensurePersonalOrg(userId, userEmail).catch(() => null);
       if (personalOrg) {

@@ -826,7 +826,9 @@ export function versMarkdown(m: ModeleRapport): string {
 /** Cellule CSV : guillemets doublés, et neutralisation des formules (= + - @) pour les tableurs. */
 export function celluleCsv(v: string | number | null): string {
   let s = v === null ? "" : String(v);
-  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+  // Neutralise l'injection de formule même précédée d'espaces ou de contrôles
+  // (Excel/Sheets ignorent ces caractères de tête avant d'interpréter = + - @).
+  if (/^[\s\u0000-\u001f]*[=+\-@]/.test(s)) s = `'${s}`;
   return `"${s.replace(/"/g, '""')}"`;
 }
 
