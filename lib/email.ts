@@ -27,8 +27,14 @@ export async function sendEmail(
       body: JSON.stringify({ from, to: [to], subject, html }),
       signal: ctrl.signal,
     });
+    if (!r.ok) {
+      // Pas d'adresse destinataire dans les logs ; la réponse Resend suffit au diagnostic.
+      const detail = (await r.text().catch(() => "")).slice(0, 500);
+      console.error(`[email] Resend a refusé l'envoi (HTTP ${r.status}) depuis "${from}" : ${detail}`);
+    }
     return r.ok;
-  } catch {
+  } catch (err) {
+    console.error(`[email] Échec de l'appel Resend : ${err instanceof Error ? err.message : String(err)}`);
     return false;
   } finally {
     clearTimeout(t);
