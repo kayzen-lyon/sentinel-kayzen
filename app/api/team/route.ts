@@ -46,10 +46,16 @@ export async function GET() {
   if (!dbConfigured) return NextResponse.json({ error: "Base non configurée." }, { status: 503 });
 
   const orgId = await activeOrg(session);
-  const [members, audit, role, org, integ, invitations] = await Promise.all([
-    listMembers(orgId),
+  const [members, role] = await Promise.all([listMembers(orgId), getRole(orgId, session.id)]);
+
+  // Un membre non gestionnaire (member/viewer) ne voit que le roster et son propre rôle.
+  // Journal d'audit, invitations en attente, require_approval et aperçus d'intégrations
+  // sont réservés aux rôles de gestion (owner/admin) — CWE-284.
+  if (!canManage(role))
+    return NextResponse.json({ orgId, role, members, invitations: [], audit: [] });
+
+  const [audit, org, integ, invitations] = await Promise.all([
     listAudit(orgId, 100),
-    getRole(orgId, session.id),
     getOrg(orgId),
     getIntegrations(orgId),
     listPendingInvitations(orgId),
