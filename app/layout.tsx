@@ -71,6 +71,8 @@ export default async function RootLayout({
     <html lang="fr" className={`${jakarta.variable} ${outfit.variable} ${atkinson.variable}`} suppressHydrationWarning>
       <head>
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: INIT_SCRIPT }} />
+        {/* Sillage : mesure d'audience KAYZEN, sans cookie ni bandeau. */}
+        <script defer nonce={nonce} src="https://sillage.kayzen-lyon.com/s.js" />
       </head>
       <body>
         <a

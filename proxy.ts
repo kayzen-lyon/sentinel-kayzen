@@ -28,8 +28,9 @@ function buildCsp(nonce: string): string {
     // Styles : feuilles du site uniquement, aucun style en ligne (ni balise, ni attribut).
     dev ? "style-src 'self' 'unsafe-inline'" : "style-src 'self'",
     // 'unsafe-eval' en développement uniquement (outils de débogage de React).
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ""}`,
-    "connect-src 'self'",
+    // Sillage (mesure d'audience KAYZEN) : s.js porte le nonce (app/layout.tsx) ; l'origine sert aux navigateurs sans 'strict-dynamic'.
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https://sillage.kayzen-lyon.com${dev ? " 'unsafe-eval'" : ""}`,
+    "connect-src 'self' https://sillage.kayzen-lyon.com",
     "form-action 'self'",
     "upgrade-insecure-requests",
   ].join("; ");
