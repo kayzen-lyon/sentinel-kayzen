@@ -38,7 +38,7 @@ export default function Page() {
       </ul>
 
       <h2>3. Prestations proposées</h2>
-      <p>Le Prestataire propose deux modalités, décrites dans <Link href="/#tarifs">nos offres</Link>&nbsp;:</p>
+      <p>Le Prestataire propose deux modalités, décrites dans <Link href="/tarifs">nos offres</Link>&nbsp;:</p>
       <ul>
         <li>
           <strong>Audit managé</strong>&nbsp;: prestation de test d'intrusion menée et
@@ -46,15 +46,17 @@ export default function Page() {
           de remédiation.
         </li>
         <li>
-          <strong>Plateforme en libre-service</strong>&nbsp;: accès par abonnement au
-          scanner de sécurité et au moteur de pentest (agents IA Strix ou moteurs open
-          source), à la demande.
+          <strong>Plateforme en libre-service</strong>&nbsp;: accès au scanner de
+          sécurité, avec un scan gratuit par mois, l’achat de scans à l’unité, ou les abonnements
+          Pro et Premium qui ajoutent des scans et un contrôle automatique. La vente en ligne est
+          aussi régie par les <a href="https://www.kayzen-lyon.com/cgv-applications">CGV des applications KAYZEN</a>.
+          Un test d’intrusion n’est pas compris dans ces offres : il fait l’objet d’un devis.
         </li>
       </ul>
 
       <h2>4. Prix</h2>
       <p>
-        Les prix des abonnements et prestations sont indiqués dans <Link href="/#tarifs">nos offres</Link> et/ou
+        Les prix des abonnements et prestations sont indiqués dans <Link href="/tarifs">nos offres</Link> et/ou
         dans le devis remis au Client, en euros, nets de TVA (TVA non applicable,
         art.&nbsp;293&nbsp;B du CGI). Le Prestataire peut modifier ses prix à tout moment&nbsp;; le
         prix applicable est celui en vigueur au jour de la commande ou du renouvellement.

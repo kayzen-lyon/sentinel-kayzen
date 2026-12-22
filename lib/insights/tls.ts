@@ -1,7 +1,8 @@
-import tls from "node:tls";
 import { X509Certificate } from "node:crypto";
 import type { Finding } from "../scanner";
 import type { TlsInsights, TlsVersion } from "./types";
+import { sonder } from "./tlsbrut";
+import { adressesPubliques } from "../ssrf";
 
 /**
  * Analyse TLS passive : quelques poignées de main, comme un navigateur ancien ou récent.
@@ -40,89 +41,36 @@ export function signatureAlgorithm(raw: Buffer): { name: string; weak: boolean }
   return best ? { name: best.name, weak: best.weak } : null;
 }
 
-type Handshake = {
-  ok: boolean;
-  protocol?: string;
-  cipher?: string;
-  alpn?: string;
-  cert?: tls.DetailedPeerCertificate;
-  authorized?: boolean;
-  authError?: string;
-};
+/** Champ d'un nom X.509 (« CN=…\nO=… »). */
+const champ = (nom: string, cle: string) => new RegExp(`^${cle}=(.*)$`, "m").exec(nom || "")?.[1]?.trim();
 
-function handshake(
-  host: string,
-  version?: TlsVersion,
-  timeoutMs = 6000,
-  connectHost?: string
-): Promise<Handshake> {
-  return new Promise((resolve) => {
-    let done = false;
-    const finish = (v: Handshake) => {
-      if (!done) {
-        done = true;
-        resolve(v);
-      }
-    };
-    try {
-      const socket = tls.connect(
-        {
-          // Se connecte à l'adresse déjà validée (connectHost) quand elle est fournie,
-          // sans refaire de résolution DNS (anti-rebinding, CWE-918). Le SNI et la
-          // vérification d'identité restent sur le nom d'hôte.
-          host: connectHost || host,
-          port: 443,
-          servername: host,
-          rejectUnauthorized: false,
-          timeout: timeoutMs,
-          ALPNProtocols: version ? undefined : ["h2", "http/1.1"],
-          // Autorise les protocoles anciens côté client pour SAVOIR si le serveur les accepte.
-          ...(version ? { minVersion: version, maxVersion: version, ciphers: "DEFAULT@SECLEVEL=0" } : {}),
-        },
-        () => {
-          const cipher = socket.getCipher();
-          finish({
-            ok: true,
-            protocol: socket.getProtocol() || undefined,
-            cipher: cipher?.standardName || cipher?.name,
-            alpn: socket.alpnProtocol || undefined,
-            cert: version ? undefined : socket.getPeerCertificate(true),
-            authorized: socket.authorized,
-            authError: socket.authorizationError ? String(socket.authorizationError) : undefined,
-          });
-          socket.end();
-        }
-      );
-      socket.on("error", () => finish({ ok: false }));
-      socket.on("timeout", () => {
-        socket.destroy();
-        finish({ ok: false });
-      });
-    } catch {
-      finish({ ok: false });
-    }
-  });
-}
-
-/** Analyse TLS complète d'un hôte (HTTPS uniquement). */
+/** Analyse TLS complète d'un hôte (HTTPS uniquement). `port` ne sert qu'aux tests. */
 export async function analyzeTls(
   host: string,
   hstsHeader: string,
-  connectIp?: string
+  connectIp?: string,
+  port = 443
 ): Promise<{ insights: TlsInsights; findings: Finding[] }> {
-  const [main, ...probes] = await Promise.all([
-    handshake(host, undefined, 6000, connectIp),
-    ...VERSIONS.map((v) => handshake(host, v, 6000, connectIp)),
-  ]);
+  // Connexion à une adresse déjà validée (anti-rebinding, CWE-918) ; IPv4 d'abord, plus souvent joignable.
+  const ips = connectIp ? [connectIp] : ((await adressesPubliques(host).catch(() => null)) ?? []);
+  const ip = ips.find((a) => !a.includes(":")) ?? ips[0];
+  const reponses = ip
+    ? await Promise.all(VERSIONS.map((v) => sonder(host, v, ip, v === "TLSv1.2", 6000, port)))
+    : [];
   const protocols: Partial<Record<TlsVersion, boolean>> = {};
-  VERSIONS.forEach((v, i) => (protocols[v] = probes[i].ok));
+  // Rien n'est conclu si AUCUNE version n'a abouti : la connexion directe est alors impossible
+  // (cas des sites placés derrière Cloudflare), pas « refusée ».
+  const mesure = reponses.some((r, i) => r.version === VERSIONS[i]);
+  if (mesure) VERSIONS.forEach((v, i) => (protocols[v] = reponses[i].version === v));
+  const main = protocols["TLSv1.3"] ? reponses[3] : reponses.find((r, i) => r.version === VERSIONS[i] && i === 2) ?? reponses.find((r) => r.version);
+  const chaine = reponses.find((r) => r.certificats.length)?.certificats ?? [];
 
   const insights: TlsInsights = {
     protocols,
-    cipher: main.cipher,
-    cipherWeak: main.cipher ? isWeakCipher(main.cipher) : undefined,
-    negotiated: main.protocol,
-    alpn: main.alpn,
+    cipher: main?.suite,
+    cipherWeak: main?.suite ? isWeakCipher(main.suite) : undefined,
+    negotiated: main?.version,
+    alpn: main?.alpn ?? reponses.find((r) => r.alpn)?.alpn,
   };
   const findings: Finding[] = [];
 
@@ -131,65 +79,87 @@ export async function analyzeTls(
   insights.hstsPreloadReady =
     maxAge >= 31536000 && /includesubdomains/i.test(hstsHeader) && /preload/i.test(hstsHeader);
 
-  const c = main.cert;
-  if (main.ok && c && c.raw) {
+  if (!mesure)
+    findings.push({
+      id: "tls-nonmesure",
+      category: "TLS",
+      title: "Certificat et versions TLS non mesurés",
+      severity: "info",
+      state: "info",
+      detail:
+        "Le serveur n'a pas accepté notre connexion directe, ce qui est courant pour un site placé derrière Cloudflare. Aucune conclusion n'est tirée sur son certificat ni sur ses versions TLS.",
+    });
+
+  let x: X509Certificate | null = null;
+  try {
+    if (chaine.length) x = new X509Certificate(chaine[0]);
+  } catch {
+    /* certificat illisible */
+  }
+  if (x) {
     let keyType: string | undefined;
     let keyBits: number | undefined;
     try {
-      const x = new X509Certificate(c.raw);
       keyType = x.publicKey.asymmetricKeyType;
       const det = x.publicKey.asymmetricKeyDetails;
       keyBits = det?.modulusLength ?? (det?.namedCurve ? Number(/\d+/.exec(det.namedCurve)?.[0]) || undefined : undefined);
     } catch {
-      /* certificat illisible */
+      /* clé d'un type non pris en charge */
     }
-    const san = (c.subjectaltname || "")
+    const san = (x.subjectAltName || "")
       .split(",")
       .map((s) => s.trim())
       .filter((s) => s.startsWith("DNS:"))
       .map((s) => s.slice(4));
-    const covered = tls.checkServerIdentity(host, c) === undefined;
-    const sig = signatureAlgorithm(c.raw);
-    const days = c.valid_to ? Math.round((new Date(c.valid_to).getTime() - Date.now()) / 86400000) : undefined;
-    const str = (v: unknown) => (Array.isArray(v) ? v.join(", ") : typeof v === "string" ? v : undefined);
-    const selfSigned =
-      !!c.issuer && !!c.subject && JSON.stringify(c.issuer) === JSON.stringify(c.subject);
+    const covered = x.checkHost(host) !== undefined;
+    const sig = signatureAlgorithm(chaine[0]);
+    const days = Math.floor((new Date(x.validTo).getTime() - Date.now()) / 86400000);
+    const selfSigned = x.issuer === x.subject;
+    const jour = new Date(x.validTo).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
     insights.cert = {
-      subject: str(c.subject?.CN),
-      issuer: str(c.issuer?.O) || str(c.issuer?.CN),
-      validFrom: c.valid_from,
-      validTo: c.valid_to,
+      subject: champ(x.subject, "CN"),
+      issuer: champ(x.issuer, "O") || champ(x.issuer, "CN"),
+      validFrom: x.validFrom,
+      validTo: x.validTo,
       daysRemaining: days,
       san: san.slice(0, 50),
       hostnameCovered: covered,
       keyType,
       keyBits,
       signatureAlgorithm: sig?.name,
-      serialNumber: c.serialNumber,
-      fingerprint256: c.fingerprint256,
+      serialNumber: x.serialNumber,
+      fingerprint256: x.fingerprint256,
       selfSigned,
-      authorized: main.authorized,
-      authError: main.authError,
     };
 
-    if (covered && !selfSigned && main.authorized && (days ?? 99) >= 30)
+    if (covered && !selfSigned && days >= 30)
       findings.push({
         id: "tls-cert",
         category: "TLS",
-        title: "Certificat TLS valide",
+        title: "Certificat TLS à jour",
         severity: "info",
         state: "pass",
-        detail: `Émis par ${insights.cert.issuer ?? "?"}, expire le ${c.valid_to} (${days} j restants).`,
+        detail: `Émis par ${insights.cert.issuer ?? "?"}, il couvre ce nom de domaine et expire le ${jour} (${days} jours restants).`,
       });
-    else if (!main.authorized && main.authError && covered && !selfSigned)
+    if (!selfSigned && chaine.length === 1)
       findings.push({
-        id: "tls-cert",
+        id: "tls-chain",
         category: "TLS",
-        title: "Chaîne de certificat non validée",
-        severity: "high",
+        title: "Certificat intermédiaire non fourni",
+        severity: "medium",
+        state: "warn",
+        detail: "Le serveur n'envoie que son propre certificat. Certains appareils et programmes ne peuvent alors pas le vérifier.",
+        recommendation: "Servez la chaîne complète (certificat du site puis intermédiaires, par exemple fullchain.pem avec Let's Encrypt).",
+      });
+    if (days < 0)
+      findings.push({
+        id: "tls-expired",
+        category: "TLS",
+        title: "Certificat expiré",
+        severity: "critical",
         state: "fail",
-        detail: `Le certificat n'est pas reconnu par les autorités de confiance (${main.authError}).`,
-        recommendation: "Servez la chaîne complète (certificat + intermédiaires) et vérifiez l'autorité émettrice.",
+        detail: `Le certificat a expiré le ${jour} : les navigateurs bloquent l'accès au site.`,
+        recommendation: "Renouvelez le certificat sans attendre et automatisez le renouvellement (ACME).",
       });
     if (!covered)
       findings.push({
@@ -231,18 +201,19 @@ export async function analyzeTls(
         detail: "SHA-1 et MD5 permettent de forger des certificats : les navigateurs les rejettent.",
         recommendation: "Réémettez le certificat avec une signature SHA-256 ou plus.",
       });
-    if (days !== undefined && days >= 0 && days < 30)
+    if (days >= 0 && days < 30)
       findings.push({
         id: "tls-expiry",
         category: "TLS",
         title: `Certificat expirant dans ${days} jour(s)`,
         severity: days < 7 ? "high" : days < 14 ? "medium" : "low",
         state: days < 14 ? "fail" : "warn",
-        detail: `Le certificat expire le ${c.valid_to}.`,
+        detail: `Le certificat expire le ${jour}.`,
         recommendation: "Renouvelez le certificat et automatisez le renouvellement (ACME).",
       });
   }
 
+  if (mesure) {
   const legacy = (["TLSv1", "TLSv1.1"] as TlsVersion[]).filter((v) => protocols[v]);
   findings.push(
     legacy.length
@@ -264,7 +235,8 @@ export async function analyzeTls(
           detail: "TLS 1.0 et 1.1 sont refusés.",
         }
   );
-  if (protocols["TLSv1.3"] === false && main.ok)
+  }
+  if (protocols["TLSv1.3"] === false)
     findings.push({
       id: "tls13",
       category: "TLS",

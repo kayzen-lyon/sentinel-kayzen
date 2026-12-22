@@ -2,9 +2,11 @@ import { ensureSchema, query } from "../db";
 import { refusSansAutorisation, normaliserHote } from "../autorisations";
 import { logAudit } from "../audit";
 import { notifyOrg } from "../notify";
-import { emailConfigured, sendEmail } from "../email";
+import { sendEmail } from "../email";
 import { comparer, JOURNAL_MAX, type Changement, type Instantane } from "./comparer";
 import { mesurer } from "./mesurer";
+import { getOrgPlan } from "../plans";
+import { frequencesDe } from "../offres";
 
 /**
  * Surveillance quotidienne de la surface d'attaque : un instantané JSON par passage, comparé au
@@ -75,7 +77,7 @@ export async function marquerLu(orgId: string): Promise<void> {
   await query(`UPDATE surface_journal SET lu = true WHERE org_id = $1 AND NOT lu`, [orgId]);
 }
 
-async function destinatairesEmail(orgId: string): Promise<string[]> {
+export async function destinatairesEmail(orgId: string): Promise<string[]> {
   const r = await query<{ email: string }>(
     `SELECT u.email FROM org_members m JOIN users u ON u.id = m.user_id
       WHERE m.org_id = $1 AND m.role IN ('owner','admin')`,
@@ -130,7 +132,7 @@ export async function controlerCible(c: Cible, declencheur: "cron" | "manuel"): 
       text: `Sentinel — surface d'attaque de ${c.hote} : ${graves.map((g) => g.phrase).join(" ")}`,
       data: { hote: c.hote, changements: graves },
     }).catch(() => {});
-    if (emailConfigured) {
+    {
       const html =
         `<p>Changements relevés par la surveillance quotidienne de <strong>${echapper(c.hote)}</strong> :</p><ul>` +
         graves.map((g) => `<li><strong>${g.gravite === "critique" ? "⚠ Critique" : "Important"}</strong> — ${echapper(g.phrase)}</li>`).join("") +
@@ -152,10 +154,15 @@ export async function controlerSurfacesDues(budgetMs: number): Promise<{ control
   const cibles = await query<Cible>(
     `SELECT * FROM surface_cibles WHERE actif = true
        AND (dernier_controle IS NULL OR dernier_controle < now() - interval '20 hours')
-     ORDER BY dernier_controle NULLS FIRST LIMIT 100`
+     ORDER BY dernier_controle NULLS FIRST LIMIT 2`
   );
   let n = 0;
   for (const c of cibles) {
+    // Surveillance réservée aux offres qui la comprennent : relu à chaque passage.
+    if (!frequencesDe((await getOrgPlan(c.org_id)).plan).includes("daily")) {
+      await query(`UPDATE surface_cibles SET dernier_controle = now(), dernier_statut = 'en pause : offre Premium requise' WHERE id = $1`, [c.id]);
+      continue;
+    }
     // Un passage dure jusqu'à ~45 s : on n'en commence pas un qui dépasserait le budget.
     if (Date.now() - debut > budgetMs - 45_000) break;
     await controlerCible(c, "cron").catch(() => null);

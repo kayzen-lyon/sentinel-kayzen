@@ -403,7 +403,7 @@ function TlsPanel({ i }: { i: ScanInsights }) {
             <Info label="Clé" value={c.keyType ? `${c.keyType.toUpperCase()} ${c.keyBits ?? ""}` : undefined} />
             <Info label="Signature" value={c.signatureAlgorithm} />
             <Info label="Nom d'hôte couvert" value={c.hostnameCovered ? "oui" : "non"} />
-            <Info label="Chaîne de confiance" value={c.authorized ? "valide" : c.authError || "non validée"} />
+            {(c.authorized !== undefined || c.authError) && <Info label="Chaîne de confiance" value={c.authorized ? "valide" : c.authError || "non validée"} />}
             <Info label="Empreinte SHA-256" value={c.fingerprint256} />
           </dl>
         ) : (

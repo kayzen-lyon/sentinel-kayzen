@@ -27,7 +27,8 @@ export async function GET(req: Request) {
   const result = await runDueScheduledScans();
   // Surface d'attaque : budget de temps restant (marge de 30 s), plus anciennes d'abord.
   const surface = await controlerSurfacesDues(Math.max(0, 270_000 - (Date.now() - debut))).catch(() => null);
-  const maintenance = await runMaintenance().catch(() => null);
+  // Entretien une fois par jour (le cron passe toutes les heures).
+  const maintenance = new Date().getUTCHours() !== 4 ? null : await runMaintenance().catch(() => null);
   return NextResponse.json({ ok: true, ...result, surface, maintenance });
 }
 

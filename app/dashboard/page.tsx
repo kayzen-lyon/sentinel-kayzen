@@ -307,7 +307,7 @@ export default async function OverviewPage() {
           value={pentestLimit === null ? usage.pentests : pentestLimit === 0 ? usage.pentests : `${usage.pentests} / ${pentestLimit}`}
           sub={
             pentestLimit === 0
-              ? `Inclus dans l'offre Plateforme`
+              ? `Sur devis`
               : `Offre ${PLANS[plan.plan].label}`
           }
         />

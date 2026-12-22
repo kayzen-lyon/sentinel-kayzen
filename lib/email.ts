@@ -1,9 +1,16 @@
 /**
  * Envoi d'e-mails via Resend (tier gratuit, 100 e-mails/jour). Aucune dépendance : appel HTTP.
- * No-op silencieux si `RESEND_API_KEY` n'est pas configuré (l'app reste fonctionnelle sans e-mail).
+ * Sur Cloudflare, l'envoi passe d'abord par la liaison `EMAIL` (sentinel@kayzen-lyon.com), sans clé.
+ * No-op silencieux si aucun des deux n'est disponible (l'app reste fonctionnelle sans e-mail).
  *
  * Variables : RESEND_API_KEY, RESEND_FROM (ex. "Sentinel <notifications@votre-domaine.fr>").
  */
+
+import { binding } from "./cloudflare";
+
+type LiaisonEmail = {
+  send(m: { from: { email: string; name: string }; to: string; subject: string; html: string; text: string; replyTo: string }): Promise<unknown>;
+};
 
 export const emailConfigured = Boolean(process.env.RESEND_API_KEY);
 
@@ -12,8 +19,25 @@ export async function sendEmail(
   subject: string,
   html: string
 ): Promise<boolean> {
+  if (!to) return false;
+  const liaison = binding<LiaisonEmail>("EMAIL");
+  if (liaison) {
+    try {
+      await liaison.send({
+        from: { email: "sentinel@kayzen-lyon.com", name: "Sentinel by KAYZEN" },
+        to,
+        subject,
+        html,
+        text: html.replace(/<a [^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/g, "$2 : $1").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(),
+        replyTo: "contact@kayzen-lyon.fr",
+      });
+      return true;
+    } catch (e) {
+      console.error("Envoi Cloudflare en échec :", e instanceof Error ? e.message : e); // Resend prend le relais
+    }
+  }
   const key = process.env.RESEND_API_KEY;
-  if (!key || !to) return false;
+  if (!key) return false;
   const from = process.env.RESEND_FROM || "Sentinel by Kayzen <onboarding@resend.dev>";
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), 8000);
@@ -134,4 +158,15 @@ export function verifyEmailEmail(url: string): string {
     url,
     "Ce lien est valable 48 heures. Si vous n'avez pas créé de compte Sentinel, ignorez ce message."
   );
+}
+
+/** Alerte de surveillance : une ligne par constat. */
+export function alerteEmail(hote: string, lignes: string[], url: string): string {
+  return `<div style="font-family:system-ui,sans-serif;max-width:560px;margin:auto;color:#111">
+    <h2 style="color:#b7481f">Alerte de sécurité sur ${esc(hote)}</h2>
+    <p>Votre dernier contrôle automatique a relevé :</p>
+    <ul>${lignes.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>
+    <p style="margin:24px 0"><a href="${esc(url)}" style="background:#b7481f;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:600">Voir le détail et la correction</a></p>
+    <p style="color:#666;font-size:12px">Envoyé par Sentinel by KAYZEN parce que ce site est surveillé. Pour arrêter : onglet Surveillance de votre console.</p>
+  </div>`;
 }

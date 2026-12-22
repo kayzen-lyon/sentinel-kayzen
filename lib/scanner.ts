@@ -68,14 +68,6 @@ export type ScanResult = {
   insights?: ScanInsights;
 };
 
-const SEVERITY_WEIGHT: Record<Severity, number> = {
-  critical: 25,
-  high: 15,
-  medium: 8,
-  low: 3,
-  info: 0,
-};
-
 const UA =
   "SentinelByKayzen/1.0 (+https://sentinel.kayzen-lyon.com; passive security posture scan)";
 
@@ -89,15 +81,6 @@ async function fetchSafe(
     ...opts,
     headers: { "user-agent": UA, ...(opts.headers || {}) },
   });
-}
-
-function grade(score: number): string {
-  if (score >= 90) return "A";
-  if (score >= 80) return "B";
-  if (score >= 65) return "C";
-  if (score >= 50) return "D";
-  if (score >= 35) return "E";
-  return "F";
 }
 
 /** Exécute un scan passif de posture de sécurité sur une URL déjà validée (anti-SSRF). */
@@ -691,53 +674,22 @@ export async function runScan(
   }
 
   // --- Scoring ---
-  const scoring = await import("./insights/scoring");
-  scoring.enrichFindings(findings, finalUrl);
-  let score = 100;
-  for (const f of findings) {
-    if (f.state === "fail") score -= SEVERITY_WEIGHT[f.severity];
-    else if (f.state === "warn") score -= Math.round(SEVERITY_WEIGHT[f.severity] / 2);
-  }
-  score = Math.max(0, Math.min(100, score));
-
-  const counts: Record<Severity, number> = {
-    critical: 0,
-    high: 0,
-    medium: 0,
-    low: 0,
-    info: 0,
-  };
-  for (const f of findings) if (f.state === "fail" || f.state === "warn") counts[f.severity]++;
-  const passed = findings.filter((f) => f.state === "pass").length;
-
-  // tri par gravité
-  const order: Severity[] = ["critical", "high", "medium", "low", "info"];
-  findings.sort(
-    (a, b) =>
-      order.indexOf(a.severity) - order.indexOf(b.severity) ||
-      (a.state === "fail" ? -1 : 1)
-  );
-
-  const finalGrade = scoring.capGrade(grade(score), findings);
-  insights.categoryScores = scoring.categoryScores(findings);
-  insights.quickWins = scoring.quickWins(findings);
-  insights.summary = scoring.executiveSummary(finalGrade, score, findings, insights.categoryScores);
+  const { noter } = await import("./insights/note");
+  const n = noter(findings, finalUrl);
+  Object.assign(insights, n.synthese);
   insights.durationMs = Date.now() - started;
-  insights.checks = findings.length;
 
   return {
     targetUrl: target.toString(),
-    grade: finalGrade,
-    score,
+    grade: n.grade,
+    score: n.score,
     summary: {
       finalUrl,
       httpStatus: res.status,
       https: isHttps,
       server: server || undefined,
       responseTimeMs,
-      counts,
-      passed,
-      total: findings.length,
+      ...n.compte,
     },
     findings,
     insights,

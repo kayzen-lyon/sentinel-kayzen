@@ -39,6 +39,7 @@ export default function DashboardClient({
   const [scanning, setScanning] = useState(false);
   const [step, setStep] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [achat, setAchat] = useState(false);
   const [result, setResult] = useState<ScanResult | null>(null);
   const [resultDeep, setResultDeep] = useState(false);
   const [scans, setScans] = useState<HistoryItem[]>(initialScans);
@@ -76,6 +77,7 @@ export default function DashboardClient({
   async function performScan(target: string) {
     if (!target.trim() || scanning) return;
     setError(null);
+    setAchat(false);
     setResult(null);
     setScanning(true);
     setStep(0);
@@ -92,6 +94,7 @@ export default function DashboardClient({
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
         setError(err.error || "Le scan a échoué.");
+        setAchat(Boolean(err.achat));
       } else {
         const data = await res.json();
         const r: ScanResult = data.result;
@@ -312,6 +315,12 @@ export default function DashboardClient({
               <p role="alert" className="mt-4 rounded-lg border border-risk/30 bg-risk/10 px-4 py-2.5 text-sm text-risk">
                 {error}
               </p>
+            )}
+            {achat && (
+              <div className="mt-3 flex flex-wrap gap-3">
+                <a href="/api/auth/kayzen?suite=scan" className="btn btn-primary">Acheter un scan à 9,90 €</a>
+                <a href="/dashboard/abonnement" className="btn btn-ghost">Voir les abonnements</a>
+              </div>
             )}
 
             <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_320px]">

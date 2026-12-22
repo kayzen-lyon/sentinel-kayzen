@@ -73,7 +73,7 @@ export async function mesurer(hote: string): Promise<Instantane> {
     hote,
     date,
     ports: p,
-    tls: t
+    tls: t && Object.keys(t.insights.protocols).length // non mesuré : pas de faux changement
       ? {
           protocoles: Object.entries(t.insights.protocols)
             .filter(([, ok]) => ok)

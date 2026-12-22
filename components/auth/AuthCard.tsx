@@ -74,6 +74,19 @@ export default function AuthCard({ mode }: { mode: "login" | "signup" }) {
           </p>
         )}
 
+        {params.get("erreur") && (
+          <p role="alert" className="mt-4 rounded-lg border border-risk/30 bg-risk/10 px-4 py-2.5 text-sm text-risk">
+            {params.get("erreur") === "kayzen"
+              ? "La connexion avec le compte KAYZEN n'a pas abouti. Réessayez, ou utilisez votre mot de passe."
+              : "Le compte KAYZEN ne répond pas pour le moment. Réessayez dans quelques minutes : rien n'a été débité."}
+          </p>
+        )}
+
+        <a href="/api/auth/kayzen" className="btn btn-ghost mt-6 w-full">
+          Continuer avec mon compte KAYZEN
+        </a>
+        <p className="mt-2 text-center text-xs text-subtle">Sans mot de passe : vous recevez un lien par e-mail.</p>
+
         <form onSubmit={submit} className="mt-6 space-y-4">
           {isSignup && (
             <Field

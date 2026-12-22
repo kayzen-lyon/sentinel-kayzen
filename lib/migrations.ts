@@ -432,4 +432,21 @@ export const MIGRATIONS: Migration[] = [
     ALTER TABLE users ADD COLUMN IF NOT EXISTS session_epoch integer NOT NULL DEFAULT 0;
   `,
   },
+  {
+    id: "015_offres_kayzen",
+    sql: `
+    -- Compte KAYZEN relié à l'organisation : l'abonnement et les scans à l'unité s'achètent sur
+    -- compte.kayzen-lyon.com ; seule la dernière lecture du droit est conservée ici.
+    CREATE TABLE IF NOT EXISTS kayzen_liens (
+      org_id     uuid PRIMARY KEY REFERENCES organizations(id) ON DELETE CASCADE,
+      compte_id  text NOT NULL UNIQUE,
+      offre      text CHECK (offre IN ('pro', 'premium')),
+      fin        timestamptz,
+      verifie_le timestamptz,
+      cree_le    timestamptz NOT NULL DEFAULT now()
+    );
+    -- Scan payé à l'unité : ne compte pas dans le quota mensuel de l'offre.
+    ALTER TABLE scans ADD COLUMN IF NOT EXISTS paye boolean NOT NULL DEFAULT false;
+  `,
+  },
 ];

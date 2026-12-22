@@ -10,6 +10,7 @@ import { canLaunch } from "@/lib/orgs";
 import { getActiveOrg } from "@/lib/activeorg";
 import { refusSansAutorisation } from "@/lib/autorisations";
 import { checkQuota } from "@/lib/plans";
+import { reserverScan } from "@/lib/kayzen";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -53,12 +54,17 @@ export async function POST(req: Request) {
   // (et pas pour un Lecteur : les contrôles approfondis sondent activement la cible).
   let deep = false;
   let scanOrgId: string | null = null;
+  let achat: Awaited<ReturnType<typeof reserverScan>> = null;
   if (dbConfigured) {
     const active = await getActiveOrg(session).catch(() => null);
     if (active) {
       scanOrgId = active.orgId;
       const quota = await checkQuota(active.orgId, "passiveScans").catch(() => null);
-      if (quota) return NextResponse.json({ error: quota }, { status: 402 });
+      if (quota) {
+        // Quota du mois épuisé : un scan acheté à l'unité prend le relais.
+        achat = canLaunch(active.role) ? await reserverScan(active.orgId) : null;
+        if (!achat) return NextResponse.json({ error: quota, achat: true }, { status: 402 });
+      }
     }
     // Approfondi = test actif : propriété vérifiée ET autorisation écrite du client en cours.
     deep = active
@@ -72,7 +78,7 @@ export async function POST(req: Request) {
   let scanId: string | null = null;
   if (persist) {
     try {
-      scanId = await createScanRecord(session.id, check.url.toString(), deep, scanOrgId);
+      scanId = await createScanRecord(session.id, check.url.toString(), deep, scanOrgId, Boolean(achat));
     } catch {
       // on continue même si la persistance échoue
     }
@@ -83,6 +89,7 @@ export async function POST(req: Request) {
     if (scanId) await completeScan(scanId, result).catch(() => {});
     return NextResponse.json({ id: scanId, result, deep });
   } catch (e) {
+    await achat?.rendre(); // scan non livré : il reste disponible
     const message =
       e instanceof Error ? e.message : "Échec du scan de la cible.";
     if (scanId) await failScan(scanId, message).catch(() => {});

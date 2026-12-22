@@ -23,12 +23,14 @@ export async function createScanRecord(
   targetUrl: string,
   deep = false,
   /** Organisation qui consomme le scan (quota mensuel). Absent : non décompté (surveillances). */
-  orgId: string | null = null
+  orgId: string | null = null,
+  /** Payé à l'unité : hors quota mensuel. */
+  paye = false
 ): Promise<string> {
   await ensureSchema();
   const rows = await query<{ id: string }>(
-    `INSERT INTO scans (user_id, target_url, status, deep, org_id) VALUES ($1, $2, 'running', $3, $4) RETURNING id`,
-    [userId, targetUrl, deep, orgId]
+    `INSERT INTO scans (user_id, target_url, status, deep, org_id, paye) VALUES ($1, $2, 'running', $3, $4, $5) RETURNING id`,
+    [userId, targetUrl, deep, orgId, paye]
   );
   return rows[0].id;
 }

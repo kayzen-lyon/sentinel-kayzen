@@ -1,12 +1,13 @@
 {
   // Configuration du Worker de sentinel.kayzen-lyon.com, reconstituée le 2026-12-15 à l'identique de la production
   // (liaisons, date de compatibilité, drapeaux, limite CPU relevés avec `wrangler versions view` et l'API).
-  // Aucune tâche planifiée (« schedules » vide côté Cloudflare) ; le domaine sentinel.kayzen-lyon.com est rattaché
+  // 2026-12-22 : point d'entrée `cloudflare/worker.ts` (OpenNext + surveillance planifiée), lecture des
+  // droits du compte KAYZEN (COMPTE) et envoi d'e-mails (EMAIL). Le domaine sentinel.kayzen-lyon.com est rattaché
   // au Worker côté Cloudflare. Les secrets (AUTH_SECRET, CRON_SECRET, DATABASE_URL, DATABASE_URI, POSTGRES_URL,
   // RESEND_API_KEY, RESEND_FROM) restent en place chez Cloudflare : ils ne sont jamais écrits ici.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "sentinel-kayzen",
-  "main": ".open-next/worker.js",
+  "main": "cloudflare/worker.ts",
   // N'expose pas le Worker sur *.workers.dev ni sur les URL de preview : seules les
   // règles edge du domaine custom s'y appliqueraient sinon (contournement — CWE-284).
   "workers_dev": false,
@@ -14,7 +15,15 @@
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
-  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "sentinel-kayzen" }],
+  "keep_vars": true,
+  "services": [
+    { "binding": "WORKER_SELF_REFERENCE", "service": "sentinel-kayzen" },
+    { "binding": "COMPTE", "service": "kayzen-compte", "entrypoint": "Droits" }
+  ],
+  // L'espace avant les deux-points est voulue : une commande de build peut remplacer « "name": » par le nom du Worker.
+  "send_email": [{ "name" : "EMAIL", "allowed_sender_addresses": ["sentinel@kayzen-lyon.com"] }],
+  // Surveillance : toutes les heures, quelques sites par passage (lib/scheduled.ts).
+  "triggers": { "crons": ["37 * * * *"] },
   "limits": { "cpu_ms": 30000 },
   "observability": { "enabled": false }
 }

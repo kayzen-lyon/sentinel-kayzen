@@ -1,18 +1,17 @@
-import { PLANS, type Limits, type PlanId } from "@/lib/plans";
+import { PLANS, type Limits, type PlanId } from "@/lib/offres";
 
 /** Tableau comparatif des offres : quotas réels de la plateforme (lib/plans.ts), rien d'autre. */
 const LIGNES: { cle: keyof Limits; libelle: string; format?: (n: number) => string }[] = [
-  { cle: "passiveScans", libelle: "Scans passifs par mois" },
-  { cle: "domains", libelle: "Domaines vérifiés" },
-  { cle: "pentests", libelle: "Pentests autonomes par mois" },
-  { cle: "schedules", libelle: "Surveillances planifiées actives" },
+  { cle: "passiveScans", libelle: "Scans inclus par mois" },
+  { cle: "domains", libelle: "Domaines" },
+  { cle: "pentests", libelle: "Tests d’intrusion" },
+  { cle: "schedules", libelle: "Sites surveillés automatiquement" },
   { cle: "members", libelle: "Membres de l’équipe" },
-  { cle: "aiBudgetUsd", libelle: "Budget IA des pentests par mois", format: (n) => `${n} $` },
 ];
-const ORDRE: PlanId[] = ["free", "platform", "enterprise"];
+const ORDRE: PlanId[] = ["free", "pro", "premium", "enterprise"];
 
 function valeur(n: number | null, format?: (n: number) => string): string {
-  if (n === null) return "Illimité";
+  if (n === null) return "Sans limite fixe";
   if (n === 0) return "Non inclus";
   return format ? format(n) : String(n);
 }
@@ -27,9 +26,9 @@ export default function ComparatifOffres() {
     >
       <table className="w-full text-left text-sm">
         <caption className="px-5 pt-5 text-left font-heading text-lg font-semibold text-fg">
-          Comparatif des offres de la plateforme
+          Comparatif des offres
           <span className="mt-1 block text-sm font-normal text-muted">
-            Quotas mensuels appliqués par la plateforme. « Illimité » reste soumis aux limites anti-abus.
+            « Sans limite fixe » : seul un plafond anti-abus s’applique (8 scans par tranche de 10 minutes). Entreprise : sur devis.
           </span>
         </caption>
         <thead>

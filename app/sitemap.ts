@@ -12,6 +12,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const now = LAST_MODIFIED;
   return [
     { url: `${BASE}/`, lastModified: now, changeFrequency: "weekly", priority: 1 },
+    { url: `${BASE}/tarifs`, lastModified: new Date("2026-12-22"), changeFrequency: "monthly", priority: 0.9 },
+    { url: `${BASE}/exemple-audit`, lastModified: new Date("2026-12-22"), changeFrequency: "monthly", priority: 0.8 },
     { url: `${BASE}/retractation`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
     { url: `${BASE}/blog`, lastModified: new Date("2026-11-22"), changeFrequency: "weekly", priority: 0.8 },
     ...Object.keys(TRACKS).map((t) => ({

@@ -8,10 +8,16 @@ import { monitoringAlerts } from "./alerts";
 import { createScanRecord, completeScan, failScan } from "./scans";
 import { notifyOrg } from "./notify";
 import { logAudit } from "./audit";
+import { alerteEmail, sendEmail } from "./email";
+import { getOrgPlan } from "./plans";
+import { frequencesDe, type Frequency } from "./offres";
+import { destinatairesEmail } from "./attaque/surveillance";
 
 /** Surveillance planifiée : scans passifs récurrents + alerte en cas de régression de score. */
 
-export type Frequency = "daily" | "weekly";
+export type { Frequency };
+/** Sites contrôlés par passage (le cron passe toutes les heures) : tient dans les limites d'un Worker. */
+const PAR_PASSAGE = 4;
 const REGRESSION_THRESHOLD = 10; // points de score
 
 export type ScheduledRow = {
@@ -54,11 +60,6 @@ export async function deleteSchedule(id: string, userId: string): Promise<void> 
   await query(`DELETE FROM scheduled_scans WHERE id = $1 AND user_id = $2`, [id, userId]);
 }
 
-const INTERVAL_SQL: Record<Frequency, string> = {
-  daily: "1 day",
-  weekly: "7 days",
-};
-
 /** Sélectionne les surveillances dues (jamais lancées ou dont l'intervalle est écoulé). */
 async function dueSchedules(): Promise<ScheduledRow[]> {
   await ensureSchema();
@@ -69,9 +70,10 @@ async function dueSchedules(): Promise<ScheduledRow[]> {
          last_run_at IS NULL
          OR (frequency = 'daily'  AND last_run_at < now() - interval '1 day')
          OR (frequency = 'weekly' AND last_run_at < now() - interval '7 days')
+         OR (frequency = 'monthly' AND last_run_at < now() - interval '30 days')
        )
      ORDER BY last_run_at NULLS FIRST
-     LIMIT 50`
+     LIMIT ${PAR_PASSAGE}`
   );
 }
 
@@ -86,6 +88,17 @@ export async function runDueScheduledScans(): Promise<{ ran: number; alerts: num
   let alerts = 0;
 
   for (const s of due) {
+    // L'offre est relue à chaque passage : après une résiliation, la surveillance s'arrête d'elle-même.
+    const permis = s.org_id ? frequencesDe((await getOrgPlan(s.org_id)).plan) : [];
+    if (!permis.length) {
+      await query(`UPDATE scheduled_scans SET enabled = false WHERE id = $1`, [s.id]);
+      continue;
+    }
+    if (!permis.includes(s.frequency)) {
+      await query(`UPDATE scheduled_scans SET frequency = $2 WHERE id = $1`, [s.id, permis[0]]);
+      if (s.last_run_at && Date.now() - new Date(s.last_run_at).getTime() < 30 * 86_400_000) continue;
+    }
+
     const check = await validateTargetUrl(s.target_url);
     if (!check.ok) {
       await query(`UPDATE scheduled_scans SET last_run_at = now() WHERE id = $1`, [s.id]);
@@ -129,6 +142,13 @@ export async function runDueScheduledScans(): Promise<{ ran: number; alerts: num
 
       // Alertes : échéances franchies (certificat, domaine) et nouveaux problèmes graves.
       const extra = monitoringAlerts(check.url.hostname, result, prevRows[0] ?? null);
+      const baisse = s.last_score != null && result.score <= s.last_score - REGRESSION_THRESHOLD;
+      const lignes = [...extra, ...(baisse ? [`le score de sécurité passe de ${s.last_score} à ${result.score} sur 100 (note ${result.grade})`] : [])];
+      if (lignes.length && s.org_id) {
+        const html = alerteEmail(check.url.hostname, lignes, "https://sentinel.kayzen-lyon.com/dashboard/scan");
+        for (const to of await destinatairesEmail(s.org_id).catch(() => [] as string[]))
+          await sendEmail(to, `Sentinel : alerte de sécurité sur ${check.url.hostname}`, html).catch(() => false);
+      }
       if (extra.length) {
         alerts += extra.length;
         await notifyOrg(s.org_id, {

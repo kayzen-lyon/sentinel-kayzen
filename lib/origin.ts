@@ -7,8 +7,7 @@
  *   1. APP_URL / APP_BASE_URL : origine canonique configurée ;
  *   2. VERCEL_PROJECT_PRODUCTION_URL : domaine de production fourni par la plateforme ;
  *   3. hors production seulement : l'origine de la requête (dev local).
- * En production sans origine de confiance configurée, on lève une erreur au lieu de composer
- * un lien à partir d'un hôte potentiellement falsifié.
+ *   4. sinon, l'adresse de production du site (aucune variable n'est posée sur Cloudflare).
  */
 export function publicOrigin(req: Request): string {
   const configured = process.env.APP_URL || process.env.APP_BASE_URL;
@@ -20,7 +19,5 @@ export function publicOrigin(req: Request): string {
 
   if (process.env.NODE_ENV !== "production") return new URL(req.url).origin;
 
-  throw new Error(
-    "Origine publique non configurée : définir APP_URL pour composer les liens e-mail."
-  );
+  return "https://sentinel.kayzen-lyon.com";
 }

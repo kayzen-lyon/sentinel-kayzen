@@ -11,8 +11,8 @@ import { COMPANY } from "@/lib/company";
 
 const NAV = [
   { label: "Le service", href: "/#service" },
-  { label: "Plateforme", href: "/#plateforme" },
-  { label: "Tarifs", href: "/#tarifs" },
+  { label: "Tarifs", href: "/tarifs" },
+  { label: "Exemple d'audit", href: "/exemple-audit" },
   { label: "Cours", href: "/blog" },
   { label: "FAQ", href: "/#faq" },
   { label: "Contact", href: "/#contact" },

@@ -503,7 +503,7 @@ export default function DocumentRapport({ m, outils, conservation }: { m: Modele
             <dd>{m.document.client || "Titulaire du compte Sentinel (aucune autorisation écrite nominative rattachée)"}</dd>
             <dt>Émetteur</dt>
             <dd>
-              {COMPANY.legalName} ({COMPANY.name}), {COMPANY.product}
+              {COMPANY.legalName}, {COMPANY.product}
             </dd>
             <dt>Date d’émission</dt>
             <dd>{emis}</dd>
@@ -1182,7 +1182,7 @@ export default function DocumentRapport({ m, outils, conservation }: { m: Modele
           <h3>Éditeur du rapport</h3>
           <dl className="fiche">
             <dt>Éditeur</dt>
-            <dd>{COMPANY.legalName}, exerçant sous le nom commercial {COMPANY.name}</dd>
+            <dd>{COMPANY.legalName}</dd>
             <dt>Locaux</dt>
             <dd>{COMPANY.address}</dd>
             <dt>SIREN / SIRET</dt>

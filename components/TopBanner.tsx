@@ -32,8 +32,8 @@ export default function TopBanner() {
             className="relative inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-gold px-2.5 py-0.5 font-heading font-bold text-navy-deep transition-colors after:absolute after:inset-x-0 after:-inset-y-1.5 hover:bg-white"
           >
             <span>−30 %</span>
-            <span className="hidden md:inline">Tarifs · 31/12/2026</span>
-            <span className="sr-only md:hidden">Tarifs · 31/12/2026</span>
+            <span className="hidden md:inline">Création de sites · 31/12/2026</span>
+            <span className="sr-only md:hidden">Création de sites · 31/12/2026</span>
           </a>
         )}
         <span className="truncate text-white/85">

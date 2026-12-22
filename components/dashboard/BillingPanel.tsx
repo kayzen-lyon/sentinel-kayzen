@@ -1,42 +1,30 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { formatDate } from "@/lib/format";
+import { OFFRES, type PlanId, type Suite } from "@/lib/offres";
 
 type Limits = Record<string, number | null>;
 type Billing = {
-  plan: "free" | "platform" | "enterprise";
+  plan: PlanId;
   label: string;
-  status: string | null;
   periodEnd: string | null;
   exempt: boolean;
-  hasCustomer: boolean;
+  relie: boolean;
+  credits: number;
   limits: Limits;
   usage: Record<string, number>;
   canManage: boolean;
-  billingConfigured: boolean;
-  enforced: boolean;
 };
 
 const ROWS: { key: string; label: string; unit?: string }[] = [
-  { key: "passiveScans", label: "Scans passifs ce mois-ci" },
-  { key: "pentests", label: "Pentests autonomes ce mois-ci" },
-  { key: "aiBudgetUsd", label: "Budget IA des pentests ce mois-ci", unit: "$" },
+  { key: "passiveScans", label: "Scans inclus ce mois-ci" },
   { key: "domains", label: "Domaines" },
   { key: "members", label: "Membres (invitations comprises)" },
-  { key: "schedules", label: "Surveillances actives" },
+  { key: "schedules", label: "Sites surveillés automatiquement" },
 ];
-
-const STATUS_FR: Record<string, string> = {
-  active: "Actif",
-  trialing: "Période d'essai",
-  past_due: "Paiement en retard",
-  canceled: "Résilié",
-  unpaid: "Impayé",
-  incomplete: "Paiement à finaliser",
-};
+const ESPACE = "https://compte.kayzen-lyon.com/espace";
 
 function Meter({ used, limit, unit }: { used: number; limit: number | null; unit?: string }) {
   const fmt = (n: number) => (unit ? `${n.toFixed(2)} ${unit}` : String(n));
@@ -70,39 +58,30 @@ export default function BillingPanel() {
   const params = useSearchParams();
   const [data, setData] = useState<Billing | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const achat = params.get("achat");
+  const [essais, setEssais] = useState(0);
 
+  // Au retour d'un paiement, Stripe confirme en quelques secondes : on relit cinq fois au plus.
   useEffect(() => {
     const ac = new AbortController();
-    fetch("/api/billing", { signal: ac.signal })
+    let minuterie: ReturnType<typeof setTimeout> | undefined;
+    fetch(`/api/billing${achat ? "?relire=1" : ""}`, { signal: ac.signal })
       .then(async (r) => {
         const d = await r.json();
-        if (r.ok) setData(d);
-        else setError(d.error || "Chargement impossible.");
+        if (!r.ok) return setError(d.error || "Chargement impossible.");
+        setData(d);
+        if ((achat === "pro" || achat === "premium") && d.plan !== achat && essais < 5)
+          minuterie = setTimeout(() => setEssais((n) => n + 1), 3000);
       })
       .catch(() => {});
-    return () => ac.abort();
-  }, []);
+    return () => {
+      ac.abort();
+      clearTimeout(minuterie);
+    };
+  }, [achat, essais]);
 
-  async function go(path: "checkout" | "portal") {
-    if (busy) return;
-    setBusy(true);
-    setError(null);
-    try {
-      const res = await fetch(`/api/billing/${path}`, { method: "POST" });
-      const d = await res.json().catch(() => ({}));
-      if (res.ok && d.url) window.location.assign(d.url);
-      else {
-        setError(d.error || "Une erreur est survenue.");
-        setBusy(false);
-      }
-    } catch {
-      setError("Impossible de contacter le serveur.");
-      setBusy(false);
-    }
-  }
-
-  const paid = params.get("paiement");
+  const actif = data && (achat === "pro" || achat === "premium") && data.plan === achat;
+  const aProposer: Suite[] = !data ? [] : data.plan === "free" ? ["scan", "pro", "premium"] : data.plan === "pro" ? ["scan", "premium"] : [];
 
   return (
     <div className="min-h-screen">
@@ -113,15 +92,21 @@ export default function BillingPanel() {
           zéro le 1er de chaque mois.
         </p>
 
-        {paid === "ok" && (
+        {achat && achat !== "deja" && data && (
           <p role="status" className="mt-4 rounded-lg border border-safe/30 bg-safe/10 px-4 py-2.5 text-sm text-fg">
-            Paiement reçu, merci ! L&apos;offre s&apos;active dès la confirmation de Stripe
-            (quelques secondes) : rechargez la page si elle n&apos;apparaît pas encore.
+            {actif
+              ? `Votre offre ${data.label} est active.`
+              : "Si vous avez payé, votre offre s'active dans la minute. Si elle n'apparaît pas, écrivez à contact@kayzen-lyon.fr."}
           </p>
         )}
-        {paid === "annule" && (
+        {achat === "deja" && (
           <p role="status" className="mt-4 rounded-lg border border-border bg-hover px-4 py-2.5 text-sm text-fg">
-            Paiement annulé : rien n&apos;a été débité.
+            Votre offre actuelle comprend déjà ce que vous vouliez acheter : rien n&apos;a été débité.
+          </p>
+        )}
+        {params.get("erreur") === "role" && (
+          <p role="alert" className="mt-4 rounded-lg border border-risk/30 bg-risk/10 px-4 py-2.5 text-sm text-risk">
+            Seul un propriétaire ou un admin de l&apos;organisation peut acheter.
           </p>
         )}
         {error && (
@@ -142,43 +127,20 @@ export default function BillingPanel() {
                   <p className="mt-1 text-sm text-muted">
                     {data.exempt
                       ? "Offre attribuée par Kayzen."
-                      : data.status
-                        ? `${STATUS_FR[data.status] || data.status}${
-                            data.periodEnd ? ` · prochaine échéance le ${formatDate(data.periodEnd)}` : ""
-                          }`
+                      : data.periodEnd && data.plan !== "free"
+                        ? `Payé jusqu'au ${formatDate(data.periodEnd)}`
                         : "Sans abonnement."}
                   </p>
                 </div>
-                {data.canManage && !data.exempt && (
-                  <div className="flex flex-col gap-2">
-                    {data.plan === "free" && (
-                      <button
-                        type="button"
-                        onClick={() => go("checkout")}
-                        disabled={busy || !data.billingConfigured}
-                        className="btn btn-primary disabled:opacity-60"
-                      >
-                        Passer à l&apos;offre Plateforme
-                      </button>
-                    )}
-                    {data.hasCustomer && (
-                      <button type="button" onClick={() => go("portal")} disabled={busy} className="btn disabled:opacity-60">
-                        Gérer l&apos;abonnement et les factures
-                      </button>
-                    )}
-                  </div>
+                {data.relie && (
+                  <a href={ESPACE} className="btn btn-ghost">
+                    Factures et résiliation
+                  </a>
                 )}
               </div>
-              {data.status === "past_due" && (
-                <p role="alert" className="mt-4 text-sm text-risk">
-                  Le dernier paiement a échoué. Mettez à jour votre moyen de paiement pour
-                  conserver l&apos;offre.
-                </p>
-              )}
-              {data.plan === "free" && !data.billingConfigured && (
-                <p className="mt-4 text-sm text-muted">
-                  Le paiement en ligne n&apos;est pas encore activé :{" "}
-                  <Link href="/#contact" className="underline">contactez-nous</Link> pour souscrire.
+              {data.credits > 0 && (
+                <p className="mt-4 text-sm text-fg">
+                  <strong>{data.credits}</strong> scan{data.credits > 1 ? "s" : ""} à l&apos;unité disponible{data.credits > 1 ? "s" : ""}.
                 </p>
               )}
               {!data.canManage && (
@@ -186,16 +148,31 @@ export default function BillingPanel() {
                   Seul un propriétaire ou un admin de l&apos;organisation peut modifier l&apos;abonnement.
                 </p>
               )}
+              {data.canManage && aProposer.length > 0 && (
+                <ul className="mt-6 grid gap-3 border-t border-border pt-6 sm:grid-cols-3">
+                  {aProposer.map((o) => (
+                    <li key={o} className="flex flex-col gap-3 rounded-lg border border-border p-4">
+                      <span className="text-sm font-semibold text-fg">{OFFRES[o].nom}</span>
+                      <span className="text-sm text-muted">
+                        <strong className="text-lg text-fg">{OFFRES[o].prix}</strong> {OFFRES[o].unite}
+                      </span>
+                      <a href={`/api/auth/kayzen?suite=${o}`} className={`btn mt-auto ${o === "scan" ? "btn-ghost" : "btn-primary"}`}>
+                        {o === "scan" ? "Acheter" : "Choisir"}
+                        <span className="sr-only"> {OFFRES[o].nom}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {data.plan === "pro" && (
+                <p className="mt-3 text-xs text-subtle">
+                  Passer à Premium ouvre un second abonnement : résiliez ensuite Pro depuis « Factures et résiliation ».
+                </p>
+              )}
             </section>
 
             <section className="mt-6 card max-w-3xl p-6">
               <h2 className="font-heading text-lg font-semibold text-fg">Utilisation</h2>
-              {!data.enforced && (
-                <p className="mt-2 text-sm text-muted">
-                  Les limites sont affichées à titre indicatif : elles ne sont pas encore
-                  appliquées tant que le paiement en ligne n&apos;est pas activé.
-                </p>
-              )}
               <ul className="mt-4 divide-y divide-border/60">
                 {ROWS.map((r) => (
                   <li key={r.key} className="flex flex-wrap items-center justify-between gap-3 py-3">

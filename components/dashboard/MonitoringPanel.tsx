@@ -3,12 +3,13 @@
 import { useEffect, useState } from "react";
 import { useToast } from "@/components/ui/Toast";
 import { formatDate } from "@/lib/format";
+import { FREQUENCES, type Frequency } from "@/lib/offres";
 import SurfacePanel from "@/components/dashboard/SurfacePanel";
 
 type Schedule = {
   id: string;
   target_url: string;
-  frequency: "daily" | "weekly";
+  frequency: Frequency;
   enabled: boolean;
   last_run_at: string | null;
   last_score: number | null;
@@ -25,14 +26,20 @@ function prettyHost(u: string): string {
 export default function MonitoringPanel() {
   const [schedules, setSchedules] = useState<Schedule[]>([]);
   const [url, setUrl] = useState("");
-  const [frequency, setFrequency] = useState<"daily" | "weekly">("daily");
+  const [frequency, setFrequency] = useState<Frequency>("weekly");
+  const [permis, setPermis] = useState<Frequency[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const toast = useToast();
 
   async function load(signal?: AbortSignal) {
     const res = await fetch("/api/scheduled", { signal });
-    if (res.ok) setSchedules((await res.json()).schedules || []);
+    if (res.ok) {
+      const d = await res.json();
+      setSchedules(d.schedules || []);
+      setPermis(d.frequences || []);
+      if (d.frequences?.[0]) setFrequency(d.frequences[0]);
+    }
     setLoading(false);
   }
   useEffect(() => {
@@ -84,13 +91,22 @@ export default function MonitoringPanel() {
       <main className="container-x py-8 lg:py-10">
         <h1 className="font-heading text-3xl font-bold text-fg">Surveillance planifiée</h1>
         <p className="mt-2 max-w-2xl text-muted">
-          Sentinel rescanne automatiquement vos cibles et vous alerte (Slack / webhook) en cas de
-          <strong className="text-fg"> régression du score de sécurité</strong>. Scan passif ;
-          approfondi si le domaine est vérifié.
+          Sentinel rescanne automatiquement vos cibles et vous alerte par e-mail (et Slack ou webhook) en cas de
+          <strong className="text-fg"> nouvelle faille grave</strong>, de baisse de la note ou de certificat bientôt expiré. Le
+          site doit être couvert par une <a href="/dashboard/autorisations" className="underline">autorisation écrite</a>.
         </p>
 
 
-        <form onSubmit={add} className="no-print card mt-6 flex flex-col gap-3 p-5 sm:flex-row sm:items-end">
+        {permis?.length === 0 && (
+          <div className="card mt-6 flex flex-wrap items-center justify-between gap-4 p-5">
+            <p className="text-sm text-fg">
+              La surveillance automatique est comprise dans Pro (chaque mois, 49 €) et Premium (chaque semaine ou chaque jour, 99 €).
+            </p>
+            <a href="/dashboard/abonnement" className="btn btn-primary">Voir les offres</a>
+          </div>
+        )}
+
+        {Boolean(permis?.length) && <form onSubmit={add} className="no-print card mt-6 flex flex-col gap-3 p-5 sm:flex-row sm:items-end">
           <label className="flex-1">
             <span className="mb-1 block text-xs font-medium text-subtle">URL à surveiller</span>
             <input
@@ -106,17 +122,18 @@ export default function MonitoringPanel() {
             <span className="mb-1 block text-xs font-medium text-subtle">Fréquence</span>
             <select
               value={frequency}
-              onChange={(e) => setFrequency(e.target.value as "daily" | "weekly")}
+              onChange={(e) => setFrequency(e.target.value as Frequency)}
               className="input"
             >
-              <option value="daily">Quotidien</option>
-              <option value="weekly">Hebdomadaire</option>
+              {(permis ?? []).map((f) => (
+                <option key={f} value={f}>{FREQUENCES[f]}</option>
+              ))}
             </select>
           </label>
           <button type="submit" disabled={busy} aria-busy={busy} className="btn btn-primary disabled:opacity-60">
             Surveiller
           </button>
-        </form>
+        </form>}
 
         <ul className="mt-8 space-y-2">
           {loading &&
@@ -133,7 +150,7 @@ export default function MonitoringPanel() {
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium text-fg">{prettyHost(s.target_url)}</p>
                 <p className="text-xs text-subtle">
-                  {s.frequency === "daily" ? "Quotidien" : "Hebdomadaire"}
+                  {s.enabled ? FREQUENCES[s.frequency] : "En pause : offre Pro ou Premium requise"}
                   {s.last_score != null && ` · dernier score ${s.last_score}/100`}
                   {s.last_run_at &&
                     ` · ${formatDate(s.last_run_at)}`}
