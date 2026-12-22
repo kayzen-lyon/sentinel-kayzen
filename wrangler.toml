@@ -1,0 +1,12 @@
+# Fichier volontairement vide — NE PAS Y METTRE DE CONFIGURATION.
+#
+# La configuration du Worker est dans wrangler.jsonc, que Wrangler lit en priorité
+# (ordre : wrangler.json, wrangler.jsonc, wrangler.toml).
+#
+# Ce fichier existe pour la commande de build de Workers Builds (variable KZ_BUILD),
+# qui teste `ls wrangler.json* wrangler.toml` : sans wrangler.toml, ce test échoue,
+# et le script RÉÉCRIT wrangler.jsonc avec une configuration générique — sans
+# gestionnaire `scheduled`, sans `triggers.crons`, sans `keep_vars`. C'est ce qui a
+# empêché la surveillance planifiée de se déployer le 22/12/2026 (commit cbce540).
+# Correctif durable côté tableau de bord : remplacer ce test par
+# `ls wrangler.json* wrangler.toml 2>/dev/null | grep -q .`, puis supprimer ce fichier.
