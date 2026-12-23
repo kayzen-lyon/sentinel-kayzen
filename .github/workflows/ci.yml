@@ -57,7 +57,7 @@ jobs:
       # remplacez cette étape par github/codeql-action/upload-sarif@v3.
       - name: Archiver le SARIF Semgrep
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: semgrep-sarif
           path: semgrep.sarif
