@@ -8,17 +8,17 @@ import { useEffect, useRef, useState } from "react";
 const STEPS = [
   {
     n: "01",
-    title: "Connectez votre cible",
-    body: "Un domaine, une API ou un dépôt GitHub. Le scan passif est instantané et gratuit ; le pentest offensif se débloque après vérification de propriété du domaine.",
+    title: "Scannez votre site",
+    body: "Une adresse suffit. Vous recevez une note, la liste des failles détectées et la correction de chacune : un scan gratuit par mois, puis 9,90 € le scan ou un abonnement.",
   },
   {
     n: "02",
-    title: "Les agents attaquent",
-    body: "Sentinel cartographie la surface d'attaque, lance une équipe d'agents en parallèle et enchaîne les vulnérabilités exactement comme le ferait un attaquant réel.",
+    title: "Sur devis, les agents attaquent",
+    body: "Lors d'un pentest, sur un domaine dont la propriété est vérifiée, Sentinel cartographie la surface d'attaque, lance une équipe d'agents en parallèle et enchaîne les vulnérabilités exactement comme le ferait un attaquant réel.",
   },
   {
     n: "03",
-    title: "Chaque faille est prouvée",
+    title: "Au pentest, chaque faille est prouvée",
     body: "Pas d'alerte spéculative : chaque vulnérabilité est exploitée et accompagnée d'un PoC reproductible, d'un score CVSS et de sa classification OWASP.",
   },
   {

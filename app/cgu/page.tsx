@@ -72,11 +72,6 @@ export default function Page() {
         Les présentes CGU sont soumises au droit français. Tout litige relève de la
         compétence des tribunaux français.
       </p>
-
-      <p className="todo">
-        ⚠️ Modèle à faire valider par un juriste et à compléter avec vos CGV
-        (facturation, résiliation, SLA) avant mise en ligne.
-      </p>
     </LegalShell>
   );
 }

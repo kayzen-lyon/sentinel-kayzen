@@ -23,10 +23,10 @@ export default function Hero() {
           </h1>
 
           <p className="hero-lede">
-            Sentinel déploie des agents autonomes qui exécutent réellement votre
-            application, exploitent les vulnérabilités et les prouvent par des PoC
-            concrets, relus avant de vous être remontés. Uniquement sur les domaines
-            que vous nous autorisez par écrit à tester.
+            Un scan donne une note à votre site, liste les failles détectées et explique
+            comment corriger chacune. Un scan gratuit par mois, puis 9,90 € le scan ou une
+            surveillance automatique. Pour aller plus loin, le test d&apos;intrusion se fait sur
+            devis, uniquement sur les domaines que vous autorisez par écrit.
           </p>
 
           <form action="/signup" method="get" className="hero-form" aria-label="Scanner un site gratuitement">
@@ -59,20 +59,20 @@ export default function Hero() {
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <path d="m5 13 4 4L19 7" />
               </svg>
-              Scan passif gratuit, sans carte bancaire
+              Un scan gratuit par mois, sans carte bancaire
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <path d="M12 3 4 6v5c0 5 3.4 8.3 8 10 4.6-1.7 8-5 8-10V6l-8-3Z" />
               </svg>
-              Uniquement les domaines que vous autorisez par écrit
+              Pentest : uniquement les domaines autorisés par écrit
             </li>
             <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <path d="M14 3v4a1 1 0 0 0 1 1h4" />
                 <path d="M5 3h9l5 5v13H5z" />
               </svg>
-              Rapport PDF, PoC et plan de remédiation
+              Note, failles détectées et corrections
             </li>
           </ul>
         </div>

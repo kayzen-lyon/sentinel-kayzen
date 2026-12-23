@@ -34,7 +34,7 @@ const COLS: { title: string; links: { label: string; href: string }[] }[] = [
       { label: "Connexion", href: "/login" },
       { label: "Console", href: "/dashboard" },
       { label: "Scanner un site", href: "/dashboard/scan" },
-      { label: "Pentest autonome", href: "/dashboard/pentest" },
+      { label: "Exemple de rapport", href: "/exemple-audit" },
     ],
   },
   {
@@ -145,7 +145,7 @@ export default function Footer() {
               </span>
             </Link>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/70">
-              Pentest IA autonome et cybersécurité offensive, une application du groupe KAYZEN.
+              Scan de sécurité et test d’intrusion, une application du groupe KAYZEN.
             </p>
             <div className="mt-5 flex items-center gap-2">
               <a href={COMPANY.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn de KAYZEN (nouvel onglet)" className={social}>

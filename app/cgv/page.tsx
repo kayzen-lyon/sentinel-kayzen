@@ -190,10 +190,9 @@ export default function Page() {
         <a href="mailto:contact@kayzen-lyon.fr">contact@kayzen-lyon.fr</a>. Conformément
         aux articles L.612-1 s. du Code de la consommation, le consommateur peut recourir
         gratuitement à un médiateur de la consommation en vue de la résolution amiable
-        d'un litige. La plateforme européenne de règlement en ligne des litiges est
-        accessible à l'adresse{" "}
-        <a href="https://ec.europa.eu/consumers/odr" target="_blank" rel="noopener noreferrer">
-          ec.europa.eu/consumers/odr
+        d'un litige&nbsp;: Société de Médiation Professionnelle (SMP), Alteritae, 5 rue Salvaing, 12000 Rodez,{" "}
+        <a href="https://www.mediateur-consommation-smp.fr" target="_blank" rel="noopener noreferrer">
+          www.mediateur-consommation-smp.fr
         <span className="sr-only"> (nouvel onglet)</span></a>
         .
       </p>
@@ -204,13 +203,6 @@ export default function Page() {
         les litiges relèvent des tribunaux compétents du ressort du siège du Prestataire
         pour les professionnels&nbsp;; pour les consommateurs, les règles de compétence de
         droit commun s'appliquent.
-      </p>
-
-      <p className="todo">
-        ⚠️ Modèle rédigé à partir de votre identité légale et de votre offre. Les
-        conditions commerciales chiffrées (prix fermes, échéanciers, médiateur désigné,
-        SLA) et l'adaptation finale doivent être validées par un conseil juridique avant
-        mise en ligne définitive.
       </p>
     </LegalShell>
   );

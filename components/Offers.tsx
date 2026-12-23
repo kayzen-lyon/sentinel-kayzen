@@ -9,11 +9,10 @@ const MANAGED = [
 ];
 
 const PLATFORM = [
-  "Scan passif instantané + pentest à la demande",
-  "Trois moteurs : Strix (IA), Decepticon (Red Team) ou OSS déterministe (Nuclei/testssl)",
-  "Scan à chaque pull request : statut de check + commentaire",
-  "Tickets Jira/Linear, alertes Slack, exports SARIF/CSV/JSON",
-  "Pilotage par API & serveur MCP (Claude, Cursor, CI)",
+  "Un scan gratuit par mois, puis 9,90 € le scan supplémentaire",
+  "Pro, 49 € par mois : 10 scans, 3 domaines, contrôle automatique mensuel",
+  "Premium, 99 € par mois : scans sans limite de volume, 10 domaines, contrôle chaque semaine ou chaque jour",
+  "Alertes par e-mail si l'état de sécurité se dégrade",
 ];
 
 export default function Offers() {
@@ -26,17 +25,16 @@ export default function Offers() {
             className="mt-4 font-heading font-bold text-fg"
             data-size="4xl"
           >
-            L'expertise d'une agence, la puissance d'une plateforme
+            Un scan en ligne, ou un pentest avec nos experts
           </h2>
           <p className="mt-4 text-lg text-muted">
             Faites piloter votre sécurité par Kayzen, ou prenez la main vous-même.
-            La plupart de nos clients combinent les deux.
           </p>
         </div>
 
         <div className="mt-14 grid gap-6 lg:grid-cols-2">
           <article className="card p-8">
-            <span className="eyebrow !text-safe">Audit managé</span>
+            <span className="eyebrow !text-safe">Pentest, sur devis</span>
             <h3 className="mt-3 font-heading text-2xl font-semibold text-fg">
               Sentinel piloté par Kayzen
             </h3>
@@ -51,7 +49,7 @@ export default function Offers() {
               ))}
             </ul>
             <a href="#contact" className="btn btn-primary mt-8 w-full sm:w-auto">
-              Demander un audit
+              Demander un devis
             </a>
           </article>
 
@@ -61,9 +59,8 @@ export default function Offers() {
               Sentinel en autonomie
             </h3>
             <p className="mt-3 text-muted">
-              Le pentest IA continu, intégré à votre workflow de dev. Branchez vos
-              repos, définissez vos cibles et laissez les agents tourner à chaque
-              livraison.
+              Scannez votre site quand vous le souhaitez, ou laissez Sentinel le recontrôler
+              et vous écrire. Vous payez à l&apos;unité ou par abonnement, sans engagement.
             </p>
             <ul className="mt-6 space-y-3">
               {PLATFORM.map((i) => (
