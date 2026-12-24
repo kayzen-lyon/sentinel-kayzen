@@ -1,6 +1,6 @@
 ---
-title: Sécuriser un site WordPress
-description: Mises à jour, extensions, comptes administrateurs, fichiers sensibles, sauvegardes : la méthode pour protéger un site WordPress sans y passer vos journées.
+title: Analyse de sécurité WordPress : protéger son site
+description: Analyse de sécurité WordPress : mises à jour, extensions, comptes, fichiers sensibles et sauvegardes. La méthode pour protéger votre site pas à pas.
 track: site-web
 level: intermediaire
 order: 6
@@ -17,6 +17,18 @@ WordPress propulse une très grande partie des sites web dans le monde, des blog
 - Comment protéger les comptes et l'accès à l'administration.
 - Quels fichiers et fonctions sensibles verrouiller côté serveur.
 - Comment préparer une restauration rapide en cas d'incident.
+
+## Faire l'analyse de sécurité de son site WordPress
+
+Avant de corriger, regardez où vous en êtes. Une première analyse de sécurité WordPress tient en cinq vérifications :
+
+1. **Les versions** : cœur, extensions, thèmes et PHP sont-ils tous à jour ?
+2. **Les extensions** : lesquelles sont inutilisées ou abandonnées par leur auteur ?
+3. **Les comptes** : qui est administrateur, et la double authentification est-elle active ?
+4. **L'exposition** : quels fichiers et quelles fonctions sont accessibles sans connexion ?
+5. **Les sauvegardes** : la dernière est-elle récente, et avez-vous déjà testé sa restauration ?
+
+Notez chaque écart. Les sections suivantes expliquent comment les corriger, dans l'ordre.
 
 ## Mettre à jour, toujours
 

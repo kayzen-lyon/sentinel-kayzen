@@ -1,6 +1,6 @@
 ---
-title: Cybersécurité en TPE/PME : les 10 premières mesures
-description: Inventaire, mises à jour, double authentification, sauvegardes, droits d'accès : les dix mesures prioritaires pour protéger une petite structure.
+title: Mise en conformité cyber TPE/PME : les 10 mesures
+description: Cybersécurité et mise en conformité des TPE et PME : inventaire, mises à jour, double authentification, sauvegardes, accès. Les dix mesures prioritaires.
 track: entreprise
 level: intermediaire
 order: 1
@@ -16,6 +16,10 @@ Beaucoup de dirigeants de petites structures pensent ne pas intéresser les pira
 - Les dix mesures qui apportent le plus de protection pour le moindre effort.
 - Comment organiser ces mesures dans le temps, sans tout faire d'un coup.
 - Où trouver des guides officiels et une aide gratuite en France.
+
+## Un pack de base pour la mise en conformité d'une TPE ou d'une PME
+
+L'article 32 du RGPD demande à toute entreprise qui traite des données personnelles de les protéger par des mesures de sécurité adaptées au risque. Ces dix mesures forment un socle pour y répondre. Elles ne remplacent pas les autres obligations du RGPD (registre, information des personnes) ni un avis juridique. Voir [l'essentiel du RGPD côté sécurité](/blog/rgpd-essentiel-securite) et [qui est concerné par NIS 2](/blog/nis2-qui-est-concerne).
 
 ## Avant de commencer : désigner un responsable
 

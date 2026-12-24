@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://sentinel.kayzen-lyon.com"),
   title: {
     default: "Sentinel by Kayzen — Pentest IA autonome & cybersécurité offensive",
-    template: "%s | Sentinel by Kayzen",
+    template: "%s | Sentinel",
   },
   description:
     "Sentinel déploie des agents IA qui pensent comme de vrais hackers : ils exécutent votre code, trouvent les failles et les prouvent par des PoC réels. Audit managé + plateforme self-service. Une application du groupe KAYZEN.",
