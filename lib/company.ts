@@ -47,11 +47,13 @@ export const KAYZEN_APPS = [
 ] as const;
 
 /**
- * Six applications phares du groupe, en vignettes dans le pied de page (mêmes que sur
+ * Huit applications phares du groupe, en vignettes dans le pied de page (mêmes que sur
  * kayzen-lyon.com, dans le même ordre). Vignettes locales : la CSP n'autorise que 'self'.
  * Le catalogue complet reste sur https://www.kayzen-lyon.com/produits.
  */
 export const FLAGSHIP_APPS = [
+  { name: "Em@il by KAYZEN", href: "https://email.kayzen-lyon.com/", thumb: "/groupe/email.webp" },
+  { name: "UptoSell", href: "https://uptosell.kayzen-lyon.com/", thumb: "/groupe/uptosell.webp" },
   { name: "JURIS LIMEN", href: "https://juris.kayzen-lyon.com/", thumb: "/groupe/juris-limen.webp" },
   { name: "KAYZEN CRM", href: "https://crm.kayzen-lyon.com/", thumb: "/groupe/kayzen-crm.webp" },
   { name: "KAYZEN Inbox", href: "https://www.kayzen-lyon.com/portfolio/kayzen-inbox", thumb: "/groupe/kayzen-inbox.webp" },
