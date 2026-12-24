@@ -8,7 +8,7 @@
 export const TITRE_ACCUEIL = "Pentest IA et test d’intrusion automatisé | Sentinel";
 export const DESCRIPTION_ACCUEIL =
   "Pentest par IA : des agents testent votre application, prouvent chaque faille par un PoC et livrent un rapport de test d’intrusion daté.";
-export const H1_ACCUEIL = { debut: "Le pentest IA qui trouve vos failles", fin: "avant les vrais hackers." };
+export const H1_ACCUEIL = { debut: "Le test d’intrusion par IA qui trouve les failles de votre site", fin: "avant les pirates." };
 
 /** « En bref » : l'essentiel de la page en quatre phrases factuelles. */
 export const EN_BREF = [
