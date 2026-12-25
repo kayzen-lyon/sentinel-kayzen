@@ -18,18 +18,17 @@ export default function Page() {
 
       <h2>Éditeur du site</h2>
       <p>
-        Le site sentinel.kayzen-lyon.com est édité par <strong>Tarek BELHADJ</strong>,
+        Le site sentinel.kayzen-lyon.com est édité par <strong>M. BELHADJ</strong>,
         entrepreneur individuel, exerçant sous le nom commercial <strong>KAYZEN</strong>{" "}
         (ci-après «&nbsp;l'Éditeur&nbsp;»).
       </p>
       <ul>
         <li>Forme juridique : entreprise individuelle (micro-entreprise)</li>
         <li>Siège social : 6, rue Pierre Termier, 69009 Lyon, France</li>
-        <li>Locaux : 6, rue de Bourgogne, 69009 Lyon, France</li>
         <li>SIREN : 493 857 262 — SIRET (siège) : 493 857 262 00098</li>
         <li>Code APE : 62.01Z (programmation informatique)</li>
         <li>TVA non applicable, art. 293 B du CGI (art. L. 233-3 du CIBS à partir du 1er janvier 2027)</li>
-        <li>Directeur de la publication : Tarek BELHADJ</li>
+        <li>Directeur de la publication : M. BELHADJ</li>
         <li>
           Téléphone : <a href="tel:+33487776861">+33 (0)4 87 77 68 61</a> — E-mail :{" "}
           <a href="mailto:contact@kayzen-lyon.fr">contact@kayzen-lyon.fr</a>

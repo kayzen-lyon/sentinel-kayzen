@@ -13,7 +13,7 @@ export default function Page() {
       <p>
         Les présentes conditions générales d'utilisation (CGU) encadrent l'accès et
         l'usage du site et du service <strong>Sentinel by Kayzen</strong>, édité par
-        Tarek BELHADJ, entrepreneur individuel (KAYZEN).
+        KAYZEN EI, entreprise individuelle.
       </p>
 
       <h2>1. Objet</h2>

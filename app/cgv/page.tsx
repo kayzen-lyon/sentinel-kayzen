@@ -15,13 +15,13 @@ export default function Page() {
         Les présentes conditions générales de vente (ci-après «&nbsp;CGV&nbsp;») régissent
         la vente des prestations et abonnements du service{" "}
         <strong>Sentinel by Kayzen</strong>, édité par{" "}
-        <strong>Tarek BELHADJ, entrepreneur individuel (KAYZEN)</strong>. Toute commande implique l'acceptation sans réserve
+        <strong>KAYZEN EI, entreprise individuelle</strong>. Toute commande implique l'acceptation sans réserve
         des présentes CGV, qui prévalent sur tout autre document du client.
       </p>
 
       <h2>1. Identité du prestataire</h2>
       <p>
-        Tarek BELHADJ, entrepreneur individuel exerçant sous le nom commercial KAYZEN,
+        KAYZEN EI, entreprise individuelle,
         SIRET 493&nbsp;857&nbsp;262&nbsp;00098, immatriculé au Registre National des
         Entreprises, code APE 62.01Z, TVA non applicable (art. 293&nbsp;B du CGI),
         adresse&nbsp;: 6, rue Pierre Termier, 69009 Lyon. Téléphone&nbsp;:
@@ -31,7 +31,7 @@ export default function Page() {
 
       <h2>2. Définitions</h2>
       <ul>
-        <li><strong>Prestataire</strong>&nbsp;: Tarek BELHADJ, sous le nom commercial KAYZEN.</li>
+        <li><strong>Prestataire</strong>&nbsp;: KAYZEN EI, entreprise individuelle.</li>
         <li><strong>Client</strong>&nbsp;: toute personne physique ou morale souscrivant une prestation.</li>
         <li><strong>Services</strong>&nbsp;: l'audit de sécurité managé, la plateforme de scan et de pentest en libre-service, et les prestations associées.</li>
         <li><strong>Cible</strong>&nbsp;: le domaine, l'application, l'API ou le dépôt soumis à analyse.</li>

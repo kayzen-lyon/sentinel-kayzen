@@ -21,8 +21,7 @@ const VCARD = [
   "TEL;TYPE=WORK,VOICE:+33487776861",
   "EMAIL;TYPE=WORK:contact@kayzen-lyon.fr",
   "URL:" + SITE,
-  "ADR;TYPE=WORK:;;6 Rue de Bourgogne;Lyon;;69009;France",
-  "GEO:45.7758039;4.8051837",
+  "ADR;TYPE=WORK:;;6 rue Pierre Termier;Lyon;;69009;France",
   "NOTE:Sentinel by Kayzen — pentest IA autonome\\, audit de sécurité et plateforme self-service. Lun–Ven 9h–19h.",
   "END:VCARD",
 ].join("\r\n");

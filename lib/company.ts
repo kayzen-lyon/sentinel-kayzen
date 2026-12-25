@@ -14,7 +14,7 @@ export const COMPANY = {
   email: "contact@kayzen-lyon.fr",
   phone: "04 87 77 68 61",
   phoneHref: "tel:+33487776861",
-  address: "6 Rue de Bourgogne, 69009 Lyon",
+  address: "6 rue Pierre Termier, 69009 Lyon",
   addressShort: "Lyon 9e, Auvergne-Rhône-Alpes",
   /** Réservation d'un échange et devis : pages de www, comme sur tous les sites du groupe. */
   bookingUrl: "https://www.kayzen-lyon.com/rendez-vous",
