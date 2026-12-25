@@ -1337,7 +1337,7 @@ body:has(.site-topbanner) { padding-top: var(--topbanner-h); }
 
 /* ===========================================================================
    Hero (façon Nexus / groupe KAYZEN) — bande navy, H1 Outfit 800, formulaire de
-   scan, puces de réassurance, mot décoratif en poussière (canvas statique).
+   scan, puces de réassurance, porte de coffre (HeroCoffre).
    Couleurs via les tokens remappés par .band-dark (accent = --brand #e16d47).
    =========================================================================== */
 .hero-band { position: relative; overflow: hidden; }
@@ -1365,7 +1365,7 @@ body:has(.site-topbanner) { padding-top: var(--topbanner-h); }
   margin-top: 1.25rem; max-width: 42rem;
   font-size: var(--text-lg); line-height: 1.6; color: rgb(var(--fg-muted));
 }
-.hero-form { margin-top: 2rem; display: flex; flex-wrap: wrap; gap: 12px; max-width: 40rem; }
+.hero-form { margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: 12px; max-width: 40rem; }
 .hero-field { position: relative; flex: 1 1 17rem; display: flex; }
 .hero-field > svg {
   position: absolute; left: 16px; top: 50%; margin-top: -9px;
@@ -1381,10 +1381,72 @@ body:has(.site-topbanner) { padding-top: var(--topbanner-h); }
 }
 .hero-reassure svg { width: 14px; height: 14px; color: rgb(var(--brand)); flex: none; }
 .hero-stats { border-top: 1px solid rgb(var(--border)); }
-.hero-dust {
-  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0;
-  /* la poussière s'efface sur la colonne de texte (gauche) et ne vit qu'à droite */
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, transparent 40%, #000 66%);
-  mask-image: linear-gradient(90deg, transparent 0%, transparent 40%, #000 66%);
+/* Le haut de page dégage l'en-tête fixe (73 px). */
+.hero-grille { display: grid; padding-top: 5.25rem; }
+.hero-grille .hero-inner { padding-block: 0 2.5rem; }
+@media (min-width: 1024px) {
+  .hero-grille { grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr); gap: 3rem; align-items: center; padding-top: 5.75rem; }
+  .hero-grille .hero-h1 { font-size: clamp(2.5rem, 1.4rem + 2.1vw, 3.25rem); }
 }
-@media (max-width: 767.98px) { .hero-dust { opacity: 0.5; } }
+
+/* Porte de coffre (HeroCoffre) : l'acier est en dégradés coniques, fixes comme la lumière ;
+   goupilles, plaques et cadran sont dessinés par-dessus en SVG. */
+.coffre { width: 100%; max-width: 520px; margin: 0 auto 2.5rem; container-type: inline-size; }
+.coffre-porte { position: relative; aspect-ratio: 1; }
+.coffre-porte > * { position: absolute; border-radius: 50%; }
+.coffre-dormant {
+  inset: 0.5%;
+  background:
+    radial-gradient(circle closest-side, #050b15 0 84.2%, rgb(224 235 250 / 0.4) 84.6% 85.1%, transparent 85.5%),
+    conic-gradient(from 300deg, #93a7c1, #45597a 9%, #1d2f4a 22%, #52678a 34%, #2a3d5c 46%, #7389a8 57%, #26395a 70%, #16263f 84%, #5f7595 94%, #93a7c1);
+  box-shadow: 0 26px 50px -14px rgb(0 0 0 / 0.65), inset 0 2px 2px rgb(255 255 255 / 0.35), inset 0 -3px 4px rgb(0 0 0 / 0.5);
+}
+.coffre-battant {
+  inset: 9.8%;
+  background:
+    radial-gradient(circle closest-side, rgb(8 16 30 / 0.6) 0 47%, rgb(210 224 242 / 0.5) 47.6% 48.1%, transparent 48.7%),
+    radial-gradient(circle closest-side, transparent 0 91.4%, rgb(6 13 25 / 0.75) 92% 92.8%, rgb(224 235 250 / 0.45) 93.3% 93.8%, transparent 94.4%),
+    repeating-radial-gradient(circle, rgb(255 255 255 / 0.035) 0 1px, rgb(0 0 0 / 0.05) 1px 3px),
+    conic-gradient(from 312deg, #cbd8e8, #7f94b0 7%, #435875 19%, #6b819f 30%, #344863 43%, #a3b5cc 55%, #5a7090 65%, #2c3f5a 80%, #7389a7 92%, #cbd8e8);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 0.7), inset 0 2px 3px rgb(255 255 255 / 0.6), inset 0 -4px 7px rgb(0 0 0 / 0.45);
+}
+.coffre-porte::after {
+  content: ""; position: absolute; inset: 7.6%; border-radius: 50%; pointer-events: none;
+  border: 3px solid rgb(var(--safe)); opacity: 0; transition: opacity 0.6s var(--ease-out) 0.35s;
+  box-shadow: 0 0 22px rgb(var(--safe) / 0.75), inset 0 0 14px rgb(var(--safe) / 0.6);
+}
+.coffre-porte[data-ferme]::after { opacity: 1; }
+.coffre-dessin { inset: 0; width: 100%; height: 100%; overflow: visible; }
+.coffre-tige { transition: transform 0.6s var(--ease-spring); }
+.coffre-goupille[data-sortie] .coffre-tige { transform: translateY(-31px); }
+.coffre-plaque text { font: 700 17.4px var(--font-heading); fill: #eef3f9; }
+.coffre-plaque path { fill: none; stroke: #0c1728; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; transition: opacity 0.2s; }
+.coffre-temoin { fill: rgb(var(--safe)); transition: fill 0.3s; }
+.coffre-ko, .coffre-plaque[data-sortie] .coffre-ok { opacity: 0; }
+.coffre-plaque[data-sortie] .coffre-ko { opacity: 1; }
+.coffre-plaque[data-sortie] .coffre-temoin { fill: rgb(var(--brand)); }
+/* Porte trop petite pour des noms lisibles : le témoin seul, agrandi ; la légende les cite. */
+@container (max-width: 445px) {
+  .coffre-plaque :is(rect, text) { display: none; }
+  .coffre-plaque :is(circle, path) { transform: scale(1.9) translateX(48px); }
+}
+.coffre-cadran {
+  inset: 32.3%; cursor: grab; touch-action: none;
+  background:
+    radial-gradient(circle closest-side, transparent 0 85.5%, rgb(255 255 255 / 0.22) 86% 86.8%, transparent 87.4%),
+    radial-gradient(circle closest-side, #0f1d32 0 86%, transparent 86.6%),
+    conic-gradient(from 310deg, #dfe8f3, #6d829f 10%, #2a3c57 24%, #71869f 36%, #384c68 50%, #b4c4d8 60%, #40546f 74%, #1f304a 88%, #dfe8f3);
+  box-shadow: 0 10px 20px rgb(0 0 0 / 0.6), inset 0 1px 2px rgb(255 255 255 / 0.6);
+}
+.coffre-cadran[data-prise] { cursor: grabbing; }
+.coffre-cadran:focus-visible { border-radius: 50%; outline: 3px solid rgb(var(--gold)); outline-offset: 3px; }
+.coffre-cadran svg { display: block; width: 100%; height: 100%; }
+.coffre-disque { transition: transform 0.7s var(--ease-spring); }
+.coffre-cadran[data-prise] .coffre-disque { transition: none; }
+.coffre-disque text { font: 800 27px var(--font-heading); fill: #a9b6c6; text-anchor: middle; transition: fill 0.3s; }
+.coffre-disque text[data-actif] { fill: rgb(var(--gold)); }
+.coffre-bouton { fill: #0c1728; stroke: #7a8fac; stroke-width: 2; }
+.coffre-legende { min-height: 5.4rem; margin-top: 1rem; text-align: center; font-size: 0.9375rem; line-height: 1.6; color: rgb(var(--fg)); }
+.coffre-legende strong { display: block; font-family: var(--font-heading); font-size: 1.125rem; }
+.coffre-legende strong span { color: rgb(var(--gold)); }
+.coffre-legende small { display: block; font-size: 0.875rem; color: rgb(var(--fg-muted)); }
