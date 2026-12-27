@@ -5,7 +5,7 @@ import Pricing from "@/components/Pricing";
 
 export const metadata: Metadata = {
   title: "Tarifs",
-  description: "Sentinel : un scan de sécurité gratuit par mois, 9,90 € le scan supplémentaire, Pro à 49 € et Premium à 99 € par mois avec surveillance automatique.",
+  description: "Sentinel : un scan de sécurité gratuit par mois, 9,90 € le scan supplémentaire, Pro à 29 € et Premium à 59 € par mois avec surveillance automatique.",
   alternates: { canonical: "/tarifs" },
 };
 

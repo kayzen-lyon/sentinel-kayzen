@@ -101,7 +101,7 @@ export function quotaError(plan: PlanId, kind: QuotaKind, usage: Usage): string 
   if (limit === 0)
     return kind === "pentests"
       ? "Le pentest autonome se fait sur devis : écrivez-nous depuis la page Contact."
-      : "La surveillance automatique commence avec l'offre Pro (49 € par mois), depuis l'onglet Abonnement.";
+      : "La surveillance automatique commence avec l'offre Pro (29 € par mois), depuis l'onglet Abonnement.";
   if (usage[kind] < limit) return null;
   const suite =
     kind === "passiveScans"

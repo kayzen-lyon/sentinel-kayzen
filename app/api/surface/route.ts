@@ -40,7 +40,7 @@ export async function POST(req: Request) {
   const rl = await checkRateLimit(`surface-add:${session.id}`, 30, 3600);
   if (!rl.allowed) return NextResponse.json({ error: "Trop de demandes." }, { status: 429 });
   if (!frequencesDe((await getOrgPlan(orgId)).plan).includes("daily"))
-    return NextResponse.json({ error: "La surveillance quotidienne de la surface d'attaque fait partie de l'offre Premium (99 € par mois), depuis l'onglet Abonnement." }, { status: 402 });
+    return NextResponse.json({ error: "La surveillance quotidienne de la surface d'attaque fait partie de l'offre Premium (59 € par mois), depuis l'onglet Abonnement." }, { status: 402 });
   const r = await ajouterCible(orgId, session.id, typeof body.hote === "string" ? body.hote : "");
   return "erreur" in r ? NextResponse.json({ error: r.erreur }, { status: 400 }) : NextResponse.json(r);
 }
