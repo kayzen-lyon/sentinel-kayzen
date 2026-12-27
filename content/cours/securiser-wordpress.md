@@ -1,6 +1,6 @@
 ---
-title: Analyse de sécurité WordPress : protéger son site
-description: Analyse de sécurité WordPress : mises à jour, extensions, comptes, fichiers sensibles et sauvegardes. La méthode pour protéger votre site pas à pas.
+title: Sécuriser WordPress et retirer un malware : le guide
+description: Sécuriser WordPress pas à pas : mises à jour, extensions, comptes, sauvegardes. Et les étapes pour retirer un malware si le site est déjà piraté.
 track: site-web
 level: intermediaire
 order: 6
@@ -104,6 +104,20 @@ Vérifiez aussi que la liste des fichiers d'un dossier ne s'affiche pas (`Option
 Une sauvegarde complète comprend **la base de données et les fichiers** (notamment `wp-content`). Elle doit être automatique, régulière, conservée sur plusieurs versions et stockée **ailleurs que sur le serveur du site** : si le serveur est compromis ou chiffré par un rançongiciel, une sauvegarde locale disparaît avec lui.
 
 Testez la restauration au moins une fois, sur un environnement de test. Une sauvegarde jamais restaurée est une hypothèse, pas une garantie.
+
+## Retirer un malware de WordPress : les étapes
+
+Si votre site redirige vers des pages inconnues, affiche du spam ou déclenche un avertissement de Google, agissez dans cet ordre :
+
+1. **Isolez le site** : passez-le en maintenance et prévenez votre hébergeur.
+2. **Gardez une copie** des fichiers, de la base de données et des journaux avant toute modification. Elle sert à comprendre l'entrée de l'attaquant.
+3. **Changez tous les accès** depuis un ordinateur sain : comptes administrateurs, hébergement, FTP ou SSH, base de données. Renouvelez aussi les clés de sécurité de `wp-config.php`, ce qui déconnecte toutes les sessions.
+4. **Restaurez une sauvegarde antérieure au piratage** si vous en avez une. Sinon, remplacez le cœur, les extensions et les thèmes par des copies neuves téléchargées à la source.
+5. **Cherchez ce qui reste** : fichiers PHP dans `wp-content/uploads`, comptes administrateurs inconnus, tâches planifiées suspectes, code ajouté dans `.htaccess` ou `wp-config.php`.
+6. **Corrigez la cause**, le plus souvent une extension non mise à jour. Sans cela, le site est de nouveau piraté.
+7. **Demandez un réexamen** dans Google Search Console si un avertissement s'affichait.
+
+Si des données personnelles ont pu être consultées ou copiées, une notification à la CNIL peut être obligatoire dans les 72 heures. Le cours [gérer un incident de sécurité](/blog/gerer-un-incident-de-securite) détaille ces premières heures.
 
 ## À retenir
 
