@@ -100,7 +100,7 @@ export default function MonitoringPanel() {
         {permis?.length === 0 && (
           <div className="card mt-6 flex flex-wrap items-center justify-between gap-4 p-5">
             <p className="text-sm text-fg">
-              La surveillance automatique est comprise dans Pro (chaque mois, 49 €) et Premium (chaque semaine ou chaque jour, 99 €).
+              La surveillance automatique est comprise dans Pro (chaque mois, 29 €) et Premium (chaque semaine ou chaque jour, 59 €).
             </p>
             <a href="/dashboard/abonnement" className="btn btn-primary">Voir les offres</a>
           </div>

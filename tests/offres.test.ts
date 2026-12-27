@@ -112,7 +112,7 @@ test("un compte KAYZEN ne sert qu'une organisation", async () => {
 });
 
 test("prix affichés, rythmes et exemple d'audit cohérents", () => {
-  assert.deepEqual([OFFRES.scan.prix, OFFRES.pro.prix, OFFRES.premium.prix], ["9,90 €", "49 €", "99 €"]);
+  assert.deepEqual([OFFRES.scan.prix, OFFRES.pro.prix, OFFRES.premium.prix], ["9,90 €", "29 €", "59 €"]);
   assert.deepEqual(frequencesDe("free"), []);
   const a = auditExemple();
   assert.ok(a.findings.every((f) => f.state === "pass" || f.recommendation));

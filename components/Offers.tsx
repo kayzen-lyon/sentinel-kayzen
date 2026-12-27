@@ -10,8 +10,8 @@ const MANAGED = [
 
 const PLATFORM = [
   "Un scan gratuit par mois, puis 9,90 € le scan supplémentaire",
-  "Pro, 49 € par mois : 10 scans, 3 domaines, contrôle automatique mensuel",
-  "Premium, 99 € par mois : scans sans limite de volume, 10 domaines, contrôle chaque semaine ou chaque jour",
+  "Pro, 29 € par mois : 10 scans, 3 domaines, contrôle automatique mensuel",
+  "Premium, 59 € par mois : scans sans limite de volume, 10 domaines, contrôle chaque semaine ou chaque jour",
   "Alertes par e-mail si l'état de sécurité se dégrade",
 ];
 
