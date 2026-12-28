@@ -68,6 +68,48 @@ export function findingsToCsv(findings: NormFinding[]): string {
   return "﻿" + lines.join("\r\n");
 }
 
+/** Constat enrichi pour un agent de code : champs optionnels en plus de la forme normalisée. */
+export type AgentFinding = NormFinding & {
+  why?: string | null;
+  owasp?: string | null;
+  cwe?: string | null;
+  wstg?: string | null;
+  repro?: string | null;
+  snippet?: { label: string; code: string } | null;
+  url?: string | null;
+};
+
+/**
+ * Bloc Markdown prêt à coller dans un agent de code (Claude, Cursor, Copilot…) pour faire
+ * corriger un constat. Reprend l'idée « Copy for agent » d'OpenHack : on remet au développeur
+ * (ou à son IA) tout le contexte utile — constat, enjeu, correctif, exemple, vérification —
+ * en une fois, dans les mots du rapport. Les sections vides sont omises.
+ */
+export function findingToPrompt(f: AgentFinding): string {
+  const sev = (f.severity || "").toLowerCase();
+  const sevLabel =
+    { critical: "critique", high: "élevée", medium: "moyenne", low: "faible", info: "informative" }[sev] ||
+    f.severity ||
+    "—";
+  const refs = [f.owasp, f.cwe, f.wstg, f.controls].filter(Boolean).join(" · ");
+  const out: string[] = [];
+  out.push(`## Faille de sécurité à corriger : ${f.title}`);
+  const meta = [`- Gravité : ${sevLabel}`];
+  if (f.category) meta.push(`- Catégorie : ${f.category}`);
+  if (refs) meta.push(`- Références : ${refs}`);
+  if (f.url) meta.push(`- URL : ${f.url}`);
+  out.push(meta.join("\n"));
+  if (f.detail) out.push(`### Constat\n${f.detail}`);
+  if (f.why) out.push(`### Pourquoi c'est important\n${f.why}`);
+  if (f.recommendation) out.push(`### Correctif attendu\n${f.recommendation}`);
+  if (f.snippet) out.push(`### Exemple de configuration (${f.snippet.label})\n\`\`\`\n${f.snippet.code}\n\`\`\``);
+  if (f.repro) out.push(`### Vérifier après correction\n\`\`\`\n${f.repro}\n\`\`\``);
+  out.push(
+    "Applique le correctif dans le code ou la configuration du projet, en respectant les conventions existantes, puis explique en une phrase ce que tu as changé."
+  );
+  return out.join("\n\n");
+}
+
 function xmlEscape(s: string): string {
   return s
     .replace(/&/g, "&amp;")

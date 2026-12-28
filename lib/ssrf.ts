@@ -1,5 +1,6 @@
 import { lookup } from "node:dns/promises";
 import net from "node:net";
+import { engagementHeaders } from "./engagement";
 
 export type UrlCheck =
   | { ok: true; url: URL }
@@ -167,6 +168,8 @@ export async function safeFetch(
         ...opts,
         redirect: "manual",
         signal: ctrl.signal,
+        // Marqueur de traçabilité ajouté en dernier : un appelant ne peut pas l'écraser.
+        headers: { ...(opts.headers as Record<string, string> | undefined), ...engagementHeaders() },
       };
       if (epinglage) init.dispatcher = epinglage.dispatcher;
       res = await doFetch(check.url.toString(), init);

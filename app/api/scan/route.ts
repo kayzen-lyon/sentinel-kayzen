@@ -85,7 +85,7 @@ export async function POST(req: Request) {
   }
 
   try {
-    const result = await runScan(check.url, { deep });
+    const result = await runScan(check.url, { deep, engagementId: scanId ?? undefined });
     if (scanId) await completeScan(scanId, result).catch(() => {});
     return NextResponse.json({ id: scanId, result, deep });
   } catch (e) {
