@@ -221,7 +221,7 @@ test("wafdetect : WAF et CAPTCHA détectés sur en-têtes et corps", async () =>
 });
 
 test("findingsFormat : dédup, CSV et JUnit", async () => {
-  const { dedupeFindings, findingsToCsv, findingsToJUnit } = await import("../lib/findingsFormat");
+  const { dedupeFindings, findingsToCsv, findingsToJUnit, findingToPrompt } = await import("../lib/findingsFormat");
   const raw = [
     { id: "a", title: "Injection SQL", severity: "critical" },
     { id: "b", title: "injection sql", severity: "critical" },
@@ -240,6 +240,23 @@ test("findingsFormat : dédup, CSV et JUnit", async () => {
   assert.match(xml, /<testsuite name="Suite"/);
   assert.match(xml, /failures="1"/); // seul le critique est un échec
   assert.match(xml, /<failure message="Injection SQL">/);
+
+  // findingToPrompt : bloc markdown pour agent de code, sections vides omises
+  const prompt = findingToPrompt({
+    id: "csp",
+    title: "Content-Security-Policy absente",
+    severity: "high",
+    category: "En-têtes",
+    detail: "Aucune CSP.",
+    recommendation: "Déployez une CSP restrictive.",
+    owasp: "A05:2021",
+    snippet: { label: "nginx", code: 'add_header Content-Security-Policy "default-src \'self\'";' },
+  });
+  assert.match(prompt, /## Faille de sécurité à corriger : Content-Security-Policy absente/);
+  assert.match(prompt, /Gravité : élevée/);
+  assert.match(prompt, /### Correctif attendu/);
+  assert.match(prompt, /### Exemple de configuration \(nginx\)/);
+  assert.doesNotMatch(prompt, /Pourquoi c'est important/); // section vide omise
 });
 
 test("scanDiff : nouveaux, corrigés, inchangés", async () => {
