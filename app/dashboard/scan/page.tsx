@@ -10,9 +10,17 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function ScanPage() {
+export default async function ScanPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ url?: string | string[] }>;
+}) {
   const session = await getSession();
   if (!session) redirect("/login?next=/dashboard/scan");
+
+  // URL pré-remplie depuis le Hero de l'accueil (« Scanner mon site gratuitement »).
+  const rawUrl = (await searchParams).url;
+  const initialUrl = (Array.isArray(rawUrl) ? rawUrl[0] : rawUrl)?.slice(0, 2048);
 
   let initialScans: Awaited<ReturnType<typeof listScans>> = [];
   if (dbConfigured) {
@@ -26,6 +34,7 @@ export default async function ScanPage() {
   return (
     <DashboardClient
       dbConfigured={dbConfigured}
+      initialUrl={initialUrl}
       initialScans={initialScans.map((s) => ({
         id: s.id,
         target_url: s.target_url,
