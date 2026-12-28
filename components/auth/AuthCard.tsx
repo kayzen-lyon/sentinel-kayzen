@@ -11,7 +11,16 @@ export default function AuthCard({ mode }: { mode: "login" | "signup" }) {
   const router = useRouter();
   const params = useSearchParams();
   const toast = useToast();
-  const next = safeInternalPath(params.get("next"));
+  // Destination après connexion/inscription :
+  //  1. un ?next= explicite (ex. page protégée d'où l'on vient) ;
+  //  2. sinon, l'URL saisie dans le Hero (?url=) mène droit au scan gratuit, pré-rempli ;
+  //  3. sinon, la vue d'ensemble.
+  const rawUrl = params.get("url")?.trim();
+  const next = params.get("next")
+    ? safeInternalPath(params.get("next"))
+    : rawUrl
+      ? `/dashboard/scan?url=${encodeURIComponent(rawUrl)}`
+      : "/dashboard";
   // Pré-rempli depuis un lien d'invitation (?email=…).
   const [email, setEmail] = useState(params.get("email") || "");
   const [password, setPassword] = useState("");

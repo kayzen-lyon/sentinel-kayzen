@@ -31,11 +31,13 @@ const PROGRESS = [
 export default function DashboardClient({
   dbConfigured,
   initialScans,
+  initialUrl,
 }: {
   dbConfigured: boolean;
   initialScans: HistoryItem[];
+  initialUrl?: string;
 }) {
-  const [url, setUrl] = useState("");
+  const [url, setUrl] = useState(initialUrl ?? "");
   const [scanning, setScanning] = useState(false);
   const [step, setStep] = useState(0);
   const [error, setError] = useState<string | null>(null);
