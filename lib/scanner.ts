@@ -1,4 +1,5 @@
 import { safeFetch } from "./ssrf";
+import { enterEngagement } from "./engagement";
 import type { SurfaceItem } from "./surface";
 import type { ScanInsights } from "./insights/types";
 
@@ -86,8 +87,12 @@ async function fetchSafe(
 /** Exécute un scan passif de posture de sécurité sur une URL déjà validée (anti-SSRF). */
 export async function runScan(
   target: URL,
-  opts: { deep?: boolean } = {}
+  opts: { deep?: boolean; engagementId?: string } = {}
 ): Promise<ScanResult> {
+  // Ouvre le contexte d'engagement : toutes les requêtes du scan (principale, enrichies,
+  // approfondies) porteront l'en-tête X-Sentinel-Engagement via safeFetch.
+  enterEngagement(opts.engagementId);
+
   const findings: Finding[] = [];
   const add = (f: Finding) => findings.push(f);
 

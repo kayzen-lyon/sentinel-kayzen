@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { Finding, ScanResult, Severity } from "@/lib/scanner";
+import { findingToPrompt } from "@/lib/findingsFormat";
 import { complianceSummary, controlsFor, controlsLabel, FRAMEWORK_LABELS } from "@/lib/compliance";
 import type { ScanDiff } from "@/lib/scanDiff";
 import { formatDateTime } from "@/lib/format";
@@ -663,6 +664,35 @@ function FindingRow({ f, isNew }: { f: Finding; isNew?: boolean }) {
               <span className="rounded-full px-2 py-0.5 text-[0.68rem] font-semibold uppercase tracking-wide" data-tint="soft" data-tone="risk">
                 Nouveau
               </span>
+            )}
+            {isProblem(f) && (
+              <button
+                type="button"
+                onClick={() =>
+                  copy(
+                    findingToPrompt({
+                      id: f.id,
+                      title: f.title,
+                      severity: f.severity,
+                      category: f.category,
+                      detail: f.detail,
+                      recommendation: f.recommendation ?? null,
+                      why: f.why ?? null,
+                      owasp: f.owasp ?? null,
+                      cwe: f.cwe ?? null,
+                      wstg: f.wstg ?? null,
+                      repro: f.repro ?? null,
+                      controls: controls || null,
+                      snippet: f.snippets?.[0] ?? null,
+                    }),
+                    "agent"
+                  )
+                }
+                className="no-print ml-auto flex-none rounded-md border border-border px-2 py-0.5 text-[0.7rem] font-medium text-brand-light transition-colors hover:bg-hover"
+                title="Copier un bloc prêt à coller dans un agent de code (Claude, Cursor…) pour corriger ce point"
+              >
+                {copied === "agent" ? "Copié ✓" : "Copier pour l'IA"}
+              </button>
             )}
           </div>
           <p className="mt-1.5 break-words text-sm text-muted">{f.detail}</p>
