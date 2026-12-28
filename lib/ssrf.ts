@@ -83,20 +83,26 @@ export async function validateTargetUrl(input: string): Promise<UrlCheck> {
 
 export type SafeFetchOptions = RequestInit & { timeoutMs?: number };
 
+type Epinglage = {
+  dispatcher: { close(): Promise<void> };
+  /** `fetch` issu du MÊME undici que le dispatcher : un Agent du paquet `undici` ne peut pas
+   *  être passé au `fetch` global de Node (undici interne distinct → UND_ERR_INVALID_ARG). */
+  fetch: typeof fetch;
+};
+
 /**
  * Construit un dispatcher undici qui épingle la connexion aux adresses `ips` déjà validées :
  * la résolution DNS que `fetch` referait est court-circuitée, donc un rebinding DNS entre la
  * validation et la connexion (TOCTOU) ne peut plus réorienter la requête vers une IP interne.
- * Le nom d'hôte reste utilisé pour le SNI/TLS et l'en-tête Host. Renvoie `null` si undici n'est
- * pas disponible (ex. runtime Cloudflare Workers, où `global_fetch_strictly_public` bloque déjà
- * les cibles internes) ; l'appelant retombe alors sur le `fetch` re-validé.
+ * Le nom d'hôte reste utilisé pour le SNI/TLS et l'en-tête Host. Renvoie le dispatcher ET le
+ * `fetch` du même undici (ils doivent provenir de la même instance). Renvoie `null` si undici
+ * n'est pas disponible (ex. runtime Cloudflare Workers, où `global_fetch_strictly_public` bloque
+ * déjà les cibles internes) ; l'appelant retombe alors sur le `fetch` global re-validé.
  */
-async function dispatcherEpingle(
-  ips: string[]
-): Promise<{ close(): Promise<void> } | null> {
+async function dispatcherEpingle(ips: string[]): Promise<Epinglage | null> {
   try {
-    const { Agent } = await import("undici");
-    return new Agent({
+    const undici = await import("undici");
+    const dispatcher = new undici.Agent({
       connect: {
         lookup(
           _hostname: string,
@@ -116,6 +122,7 @@ async function dispatcherEpingle(
         },
       },
     }) as unknown as { close(): Promise<void> };
+    return { dispatcher, fetch: undici.fetch as unknown as typeof fetch };
   } catch {
     return null;
   }
@@ -147,7 +154,10 @@ export async function safeFetch(
     // résolution (sinon un rebinding DNS pourrait viser une IP interne après validation).
     const ips = await adressesPubliques(check.url.hostname);
     if (!ips) return null;
-    const dispatcher = await dispatcherEpingle(ips);
+    const epinglage = await dispatcherEpingle(ips);
+    // Le dispatcher à IP épinglées et le fetch doivent venir du même undici ; sans undici
+    // (Cloudflare Workers), repli sur le fetch global, chaque saut restant re-validé plus haut.
+    const doFetch = epinglage?.fetch ?? fetch;
 
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), opts.timeoutMs ?? 12000);
@@ -158,13 +168,16 @@ export async function safeFetch(
         redirect: "manual",
         signal: ctrl.signal,
       };
-      if (dispatcher) init.dispatcher = dispatcher;
-      res = await fetch(check.url.toString(), init);
+      if (epinglage) init.dispatcher = epinglage.dispatcher;
+      res = await doFetch(check.url.toString(), init);
     } catch {
       return null;
     } finally {
       clearTimeout(t);
-      if (dispatcher) await dispatcher.close().catch(() => {});
+      // Fermeture best-effort SANS await : `close()` (gracieux) attend la fin de la requête,
+      // or le corps de la réponse n'est lu que par l'appelant APRÈS le retour de safeFetch.
+      // L'attendre ici interbloquerait (corps jamais consommé → requête jamais terminée).
+      if (epinglage) epinglage.dispatcher.close().catch(() => {});
     }
 
     if (manual) return res;
