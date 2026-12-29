@@ -38,8 +38,8 @@ export const PLANS: Record<PlanId, { label: string; limits: Limits }> = {
 
 export const OFFRES: Record<Suite, { id: string; nom: string; prix: string; unite: string; periode: "unique" | "mois" }> = {
   scan: { id: "sentinel_scan", nom: "Scan à l’unité", prix: "9,90 €", unite: "par scan", periode: "unique" },
-  pro: { id: "sentinel_pro", nom: "Sentinel Pro", prix: "49 €", unite: "/ mois", periode: "mois" },
-  premium: { id: "sentinel_premium", nom: "Sentinel Premium", prix: "99 €", unite: "/ mois", periode: "mois" },
+  pro: { id: "sentinel_pro", nom: "Sentinel Pro", prix: "29 €", unite: "/ mois", periode: "mois" },
+  premium: { id: "sentinel_premium", nom: "Sentinel Premium", prix: "59 €", unite: "/ mois", periode: "mois" },
 };
 
 export const estSuite = (v: unknown): v is Suite => v === "scan" || v === "pro" || v === "premium";
