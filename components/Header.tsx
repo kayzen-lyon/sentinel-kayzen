@@ -14,6 +14,7 @@ const NAV = [
   { label: "Tarifs", href: "/tarifs" },
   { label: "Exemple d'audit", href: "/exemple-audit" },
   { label: "Cours", href: "/blog" },
+  { label: "Outils", href: "/outils" },
   { label: "FAQ", href: "/#faq" },
   { label: "Contact", href: "/#contact" },
 ];

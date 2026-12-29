@@ -24,6 +24,7 @@ const COLS: { title: string; links: { label: string; href: string }[] }[] = [
       { label: "Tarifs", href: "/tarifs" },
       { label: "Exemple d'audit", href: "/exemple-audit" },
       { label: "Cours de cybersécurité", href: "/blog" },
+      { label: "Outils gratuits", href: "/outils" },
       { label: "FAQ", href: "/#faq" },
     ],
   },
