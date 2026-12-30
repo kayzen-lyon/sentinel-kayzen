@@ -47,8 +47,7 @@ export const KAYZEN_APPS = [
 ] as const;
 
 /**
- * Huit applications phares du groupe, en vignettes dans le pied de page (mêmes que sur
- * kayzen-lyon.com, dans le même ordre). Vignettes locales : la CSP n'autorise que 'self'.
+ * Neuf applications phares du groupe, en vignettes dans le pied de page. Vignettes locales : la CSP n'autorise que 'self'.
  * Le catalogue complet reste sur https://www.kayzen-lyon.com/produits.
  */
 export const FLAGSHIP_APPS = [
@@ -58,6 +57,7 @@ export const FLAGSHIP_APPS = [
   { name: "KAYZEN CRM", href: "https://crm.kayzen-lyon.com/", thumb: "/groupe/kayzen-crm.webp" },
   { name: "KAYZEN Inbox", href: "https://www.kayzen-lyon.com/portfolio/kayzen-inbox", thumb: "/groupe/kayzen-inbox.webp" },
   { name: "Kleaner by KAYZEN", href: "https://kleaner.kayzen-lyon.com/", thumb: "/groupe/kleaner.webp" },
+  { name: "K. Zip", href: "https://zip.kayzen-lyon.com/", thumb: "/groupe/zip.webp" },
   { name: "KAYZ", href: "https://assistant.kayzen-lyon.com/", thumb: "/groupe/kayz.webp" },
   { name: "Kayzen Kloud", href: "https://kloud.kayzen-lyon.com/", thumb: "/groupe/kloud.webp" },
 ] as const;

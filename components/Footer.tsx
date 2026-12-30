@@ -120,7 +120,7 @@ export default function Footer() {
               <span className="sr-only"> (nouvel onglet)</span>
             </a>
           </div>
-          <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-8">
+          <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-9">
             {FLAGSHIP_APPS.map((app) => (
               <li key={app.name}>
                 <a
