@@ -163,7 +163,7 @@ export default function Header() {
             </span>
           </Link>
 
-          <div className="hidden items-center gap-4 lg:flex xl:gap-6">
+          <div className="hidden items-center gap-6 xl:flex">
             {NAV.map((n) => (
               <a key={n.href} href={n.href} className={linkCls}>
                 {n.label}
@@ -211,7 +211,7 @@ export default function Header() {
             <button
               ref={burgerRef}
               type="button"
-              className="flex h-11 w-11 items-center justify-center rounded-full text-fg transition-colors duration-150 hover:bg-hover lg:hidden"
+              className="flex h-11 w-11 items-center justify-center rounded-full text-fg transition-colors duration-150 hover:bg-hover xl:hidden"
               onClick={() => setOpen((v) => !v)}
               aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
               aria-expanded={open}
@@ -234,7 +234,7 @@ export default function Header() {
           <div
             id="mobile-menu-panel"
             ref={panelRef}
-            className="max-h-[calc(100dvh-4.5rem-var(--topbanner-h))] overflow-y-auto border-t border-border bg-bg px-4 pb-8 pt-3 sm:px-6 lg:hidden"
+            className="max-h-[calc(100dvh-4.5rem-var(--topbanner-h))] overflow-y-auto border-t border-border bg-bg px-4 pb-8 pt-3 sm:px-6 xl:hidden"
           >
             <ul className="flex flex-col">
               {NAV.map((n) => (
