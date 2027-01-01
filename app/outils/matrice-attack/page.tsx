@@ -4,6 +4,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ThreatMatrix from "@/components/outils/ThreatMatrix";
 import { TACTIQUES, compterTechniques } from "@/lib/attack";
+import { PARTAGE } from "@/lib/partage";
 
 export const metadata: Metadata = {
   title: "Matrice MITRE ATT&CK en français",
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
     "Les 14 tactiques et les techniques d'attaque de MITRE ATT&CK, cliquables, avec une explication claire et la contre-mesure défensive de chacune. Gratuit, en français.",
   alternates: { canonical: "/outils/matrice-attack" },
   openGraph: {
+    ...PARTAGE,
     url: "/outils/matrice-attack",
     title: "Matrice MITRE ATT&CK en français — Sentinel by Kayzen",
     description: "Tactiques et techniques d'attaque, cliquables, avec la défense associée. Gratuit, en français.",

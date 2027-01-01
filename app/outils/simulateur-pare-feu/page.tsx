@@ -3,6 +3,7 @@ import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import FirewallSim from "@/components/outils/FirewallSim";
+import { PARTAGE } from "@/lib/partage";
 
 export const metadata: Metadata = {
   title: "Simulateur de pare-feu",
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
     "Simulateur de pare-feu gratuit : écrivez des règles, envoyez des paquets de test et voyez laquelle décide. Comprenez l'ordre des règles et la politique par défaut, directement dans le navigateur.",
   alternates: { canonical: "/outils/simulateur-pare-feu" },
   openGraph: {
+    ...PARTAGE,
     url: "/outils/simulateur-pare-feu",
     title: "Simulateur de pare-feu — Sentinel by Kayzen",
     description: "Écrivez des règles, envoyez des paquets, voyez laquelle décide. Gratuit, dans le navigateur.",

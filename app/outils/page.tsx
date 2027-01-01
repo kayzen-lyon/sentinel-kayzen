@@ -3,6 +3,7 @@ import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { OUTILS } from "@/lib/outils";
+import { PARTAGE } from "@/lib/partage";
 
 export const metadata: Metadata = {
   title: "Outils de cybersécurité gratuits",
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
     "Des outils interactifs gratuits pour apprendre et réviser la cybersécurité : référence des ports et protocoles, simulateur de pare-feu, matrice MITRE ATT&CK, suivi des fuites. Sans compte.",
   alternates: { canonical: "/outils" },
   openGraph: {
+    ...PARTAGE,
     url: "/outils",
     title: "Outils de cybersécurité gratuits — Sentinel by Kayzen",
     description: "Ports et protocoles, simulateur de pare-feu, matrice ATT&CK, suivi des fuites. Gratuit, sans compte.",

@@ -6,6 +6,7 @@ import CourseBlocks, { Inlines } from "@/components/blog/CourseBlocks";
 import Quiz from "@/components/blog/Quiz";
 import { allCourses, getCourse, neighbours } from "@/lib/blog";
 import { LEVEL_LABEL, TRACKS, plain } from "@/lib/courseParser";
+import { PARTAGE } from "@/lib/partage";
 
 export const dynamicParams = false;
 
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     description: c.description,
     keywords: c.tags,
     alternates: { canonical: `/blog/${c.slug}` },
-    openGraph: { type: "article", url: `/blog/${c.slug}`, title: c.title, description: c.description, modifiedTime: c.updated },
+    openGraph: { ...PARTAGE, type: "article", url: `/blog/${c.slug}`, title: c.title, description: c.description, modifiedTime: c.updated },
   };
 }
 

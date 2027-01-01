@@ -4,6 +4,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import PortReference from "@/components/outils/PortReference";
 import { PORTS, enClair } from "@/lib/ports";
+import { PARTAGE } from "@/lib/partage";
 
 export const metadata: Metadata = {
   title: "Ports et protocoles à connaître",
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
     "Référence gratuite des ports et protocoles réseau : usage de chacun et remplacement chiffré de chaque protocole en clair (FTP, Telnet, HTTP, SNMP…). Cherchable et filtrable.",
   alternates: { canonical: "/outils/ports-et-protocoles" },
   openGraph: {
+    ...PARTAGE,
     url: "/outils/ports-et-protocoles",
     title: "Ports et protocoles à connaître — Sentinel by Kayzen",
     description: "L'usage de chaque port et le remplacement sécurisé des protocoles en clair. Gratuit, cherchable.",
