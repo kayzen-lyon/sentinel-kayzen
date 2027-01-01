@@ -4,6 +4,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import BreachTracker from "@/components/outils/BreachTracker";
 import { FUITES } from "@/lib/fuites";
+import { PARTAGE } from "@/lib/partage";
 
 export const metadata: Metadata = {
   title: "Suivi des grandes fuites de données",
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
     "Les grandes fuites de données marquantes, leur ampleur et les informations exposées, expliquées simplement. Et comment vérifier gratuitement si votre adresse e-mail est concernée.",
   alternates: { canonical: "/outils/suivi-des-fuites" },
   openGraph: {
+    ...PARTAGE,
     url: "/outils/suivi-des-fuites",
     title: "Suivi des grandes fuites de données — Sentinel by Kayzen",
     description: "Les fuites marquantes, leur ampleur, les données exposées. Et comment savoir si vous êtes concerné.",

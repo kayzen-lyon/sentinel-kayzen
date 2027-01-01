@@ -5,6 +5,7 @@ import CourseCard from "@/components/blog/CourseCard";
 import { TrackProgress } from "@/components/blog/Progress";
 import { allCourses, coursesOfTrack } from "@/lib/blog";
 import { LEVEL_LABEL, TRACKS, type Track } from "@/lib/courseParser";
+import { PARTAGE } from "@/lib/partage";
 
 export const metadata: Metadata = {
   title: "Cours de cybersécurité gratuits",
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
     "Des cours gratuits et en français pour apprendre la cybersécurité : bons réflexes, protection de l'entreprise, sécurité des sites web et développement sécurisé. Quiz inclus.",
   alternates: { canonical: "/blog" },
   openGraph: {
+    ...PARTAGE,
     url: "/blog",
     title: "Cours de cybersécurité gratuits — Sentinel by Kayzen",
     description: "Apprendre à se protéger en ligne, du grand public aux développeurs. Quiz à la fin de chaque cours.",

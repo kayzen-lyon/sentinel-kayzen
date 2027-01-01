@@ -18,6 +18,7 @@ import EnBref from "@/components/EnBref";
 import { FAQ } from "@/lib/faq";
 import { DESCRIPTION_ACCUEIL, TITRE_ACCUEIL } from "@/lib/accueil";
 import type { Metadata } from "next";
+import { PARTAGE } from "@/lib/partage";
 
 // Title (≤ 60 caractères) et description (120 à 160) avec le mot-clé : tests/accueil.test.ts.
 export const metadata: Metadata = {
@@ -25,6 +26,7 @@ export const metadata: Metadata = {
   description: DESCRIPTION_ACCUEIL,
   alternates: { canonical: "/" },
   openGraph: {
+    ...PARTAGE,
     url: "/",
     title: TITRE_ACCUEIL,
     description: DESCRIPTION_ACCUEIL,
